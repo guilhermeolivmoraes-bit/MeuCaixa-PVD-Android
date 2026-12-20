@@ -1,5 +1,7 @@
 # Meu Caixa — PDV Android
 
+![Meu Caixa: tela de Relatórios nos temas claro e escuro, com vendas e lucro líquido do dia e do mês](docs/images/meu-caixa-relatorios.png)
+
 Aplicativo de Ponto de Venda (PDV) simples para pequenos comerciantes e feirantes, desenvolvido em **Kotlin** com arquitetura **MVVM** e **Room**.
 
 ## Funcionalidades
