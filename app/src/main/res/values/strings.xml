@@ -10,7 +10,6 @@
     <string name="sign_up_prompt">Inscreva-se</string>
     <string name="switch_user">Entrar com outro usuário</string>
     <string name="confirm_sign_up">Confirmar Inscrição</string>
-    <string name="register_sale">Registrar Venda</string>
     <string name="my_products">Meus Produtos</string>
     <string name="today_sales">Vendas de Hoje</string>
     <string name="see_reports">Ver Relatórios</string>
@@ -72,6 +71,7 @@
     <string name="user_registered">Usuário cadastrado!</string>
 
     <!-- Início e relatórios -->
+    <string name="home">Início</string>
     <string name="make_backup">Fazer backup</string>
     <string name="make_backup_hint">Salva uma cópia dos seus dados em um arquivo</string>
     <string name="backup_in_progress">Salvando backup…</string>

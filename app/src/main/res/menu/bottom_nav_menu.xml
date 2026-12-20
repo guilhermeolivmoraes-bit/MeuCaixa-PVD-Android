@@ -4,21 +4,21 @@
     <item
         android:id="@+id/navigation_dashboard"
         android:icon="@drawable/ic_home" 
-        android:title="Início" />
+        android:title="@string/home" />
 
     <item
         android:id="@+id/navigation_products"
         android:icon="@drawable/ic_products"
-        android:title="Produtos" />
+        android:title="@string/products" />
 
     <item
         android:id="@+id/navigation_sale"
         android:icon="@drawable/ic_shopping_cart"
-        android:title="Vender" />
+        android:title="@string/new_sale" />
 
     <item
         android:id="@+id/navigation_reports"
         android:icon="@drawable/ic_reports"
-        android:title="Relatórios" />
+        android:title="@string/reports" />
 
 </menu>

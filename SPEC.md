@@ -21,7 +21,7 @@ Refatorar o aplicativo Android nativo de Ponto de Venda (PDV) **Meu Caixa** (atu
 - **UI (Single-Activity + Navigation Component):** `MainActivity`, `nav_graph.xml` (`startDestination`: `Welcome` → `SignUp` / `Login` → subgrafo `main_app_nav_graph` com `popUpTo` inclusive).
   - **Destinos da barra inferior (4):** `Dashboard` (Início), `ProductList` (abas **Produtos** e **Insumos**), `NewSale` (Nova Venda / Vender), `Reports` (Relatórios).
   - **Telas secundárias e modais:** `ProductSearch`, `AddEditProduct`, `AddEditIngredient`, `RecipeIngredientsBottomSheet`.
-  - **Adapters e máscaras:** `ProductAdapter`, `IngredientAdapter`, `CartAdapter`; `MoneyTextWatcher`, `WeightTextWatcher`, `DateMaskTextWatcher`.
+  - **Adapters e máscaras:** `ProductAdapter`, `IngredientAdapter`, `CartAdapter`, `ProductSearchAdapter`, `RecipeIngredientAdapter`, `ProductPagerAdapter`; `MoneyTextWatcher`, `WeightTextWatcher`, `DateMaskTextWatcher`.
 - **Estado (7 ViewModels):** `AuthViewModel`, `DashboardViewModel`, `ProductListViewModel`, `AddEditProductViewModel`, `AddEditIngredientViewModel`, `NewSaleViewModel`, `ReportsViewModel`.
 - **Regras de Negócio e Repositórios:** `ProductService`, `IngredientService`, `SaleService` (fonte única da regra de fechamento de venda — não duplicar em `SaleRepository`), `ProductRepository`, `IngredientRepository`, `SaleRepository`, `SessionManager`.
 - **Dados (Room — `meu_caixa_database`, versão 12 com `MIGRATION_11_12`):**
@@ -116,7 +116,7 @@ Baseados nas 8 diretrizes da monografia (D1–D8), WCAG 2.1 AA, Heurísticas de 
 3. **Etapa 3 — Regras de Negócio e Repositórios:** migrar `SessionManager`, utilitários de backup/máscaras, `ProductRepository`, `IngredientRepository`, `SaleRepository`, `ProductService`, `IngredientService` e `SaleService` (substituindo `ExecutorService` por Coroutines + `withTransaction`).
    - Aplicar a regra de precisão do RF09 na camada de negócio, com os três testes unitários obrigatórios.
 4. **Etapa 4 — Camada de Estado:** criar `sealed interface UiState<out T>` e migrar os 7 `ViewModel`s para `viewModelScope` + `StateFlow`/`SharedFlow` com testes unitários.
-5. **Etapa 5 — Camada de UI:** migrar os 3 `Adapter`s (`ListAdapter` + `DiffUtil`), `RecipeIngredientsBottomSheet`, os `Fragment`s (coletando fluxos com `repeatOnLifecycle`) e `MainActivity`, preservando XML + ViewBinding.
+5. **Etapa 5 — Camada de UI:** migrar os `Adapter`s (`ListAdapter` + `DiffUtil`), `RecipeIngredientsBottomSheet`, os `Fragment`s (coletando fluxos com `repeatOnLifecycle`) e `MainActivity`, preservando XML + ViewBinding.
    - **Unidades de insumo (RF06/RF08):** adicionar seletor de unidade (`un`, `g`, `kg`, `ml`, `L`) no `AddEditIngredientFragment` e adaptar os rótulos de embalagem, estoque e receita (`RecipeIngredientsBottomSheet`) para exibir a unidade do insumo.
    - **Entrada por unidade:** inteira simples para `un`, decimal simples para `g`/`ml` e `WeightTextWatcher` (3 casas) apenas para `kg`/`L`.
 

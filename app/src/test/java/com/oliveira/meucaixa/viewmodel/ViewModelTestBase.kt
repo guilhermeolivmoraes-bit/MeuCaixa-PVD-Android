@@ -1,8 +1,6 @@
 package com.oliveira.meucaixa.viewmodel
 
 import android.app.Application
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import androidx.lifecycle.LiveData
 import com.oliveira.meucaixa.ImmediateTransactionRunner
 import com.oliveira.meucaixa.daoMock
 import com.oliveira.meucaixa.model.dao.IngredientDao
@@ -26,15 +24,11 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
-import org.junit.Rule
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockingDetails
 
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class ViewModelTestBase {
-
-    @get:Rule
-    val instantTaskExecutor = InstantTaskExecutorRule()
 
     protected val application: Application = mock(Application::class.java)
     protected val productDao: ProductDao = daoMock()
@@ -66,13 +60,6 @@ abstract class ViewModelTestBase {
         val states = mutableListOf<T>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { flow.collect(states::add) }
         return states
-    }
-
-    /** Observa como o Fragment em Java faz e registra os valores entregues. */
-    protected fun <T> LiveData<T>.observed(): List<T> {
-        val values = mutableListOf<T>()
-        observeForever { values.add(it) }
-        return values
     }
 
     protected companion object {

@@ -33,7 +33,7 @@ android {
     }
 
     testOptions {
-        // SaleService usa android.util.Log, que não existe em testes locais.
+        // Os ViewModels usam android.util.Log, que não existe em testes locais.
         unitTests.isReturnDefaultValues = true
     }
 }
@@ -47,11 +47,7 @@ dependencies {
     implementation(libs.fragment.ktx)
     implementation("androidx.navigation:navigation-fragment:2.7.7")
     implementation("androidx.navigation:navigation-ui:2.7.7")
-    implementation("androidx.lifecycle:lifecycle-viewmodel:2.7.0")
-    implementation("androidx.lifecycle:lifecycle-livedata:2.7.0")
-    implementation("androidx.lifecycle:lifecycle-common-java8:2.7.0")
     implementation(libs.lifecycle.viewmodel.ktx)
-    implementation(libs.lifecycle.livedata.ktx)
     implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.coroutines.android)
     implementation(libs.room.runtime)
@@ -60,7 +56,6 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation(libs.mockito.core)
     testImplementation(libs.coroutines.test)
-    testImplementation(libs.arch.core.testing)
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
 }
