@@ -40,6 +40,7 @@
             android:imeOptions="actionSearch"
             android:paddingHorizontal="20dp"
             android:textColor="?attr/colorOnSurface"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
             app:layout_constraintBottom_toBottomOf="@+id/button_back"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/button_back"

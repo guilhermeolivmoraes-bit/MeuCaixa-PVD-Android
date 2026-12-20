@@ -107,13 +107,18 @@
             app:layout_constraintBottom_toTopOf="@+id/footer"
             app:layout_constraintTop_toBottomOf="@+id/button_search_product" />
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorOutline"
+            app:layout_constraintBottom_toTopOf="@+id/footer" />
+
         <!-- Rodapé -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/footer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?android:attr/colorBackground"
-            android:elevation="10dp"
             android:padding="24dp"
             app:layout_constraintBottom_toBottomOf="parent">
 
