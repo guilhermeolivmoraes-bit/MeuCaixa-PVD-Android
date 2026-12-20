@@ -9,21 +9,22 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 
-import com.oliveira.meucaixa.database.AppDatabase;
-import com.oliveira.meucaixa.database.IngredientDao;
-import com.oliveira.meucaixa.database.ProductDao;
-import com.oliveira.meucaixa.database.ProductIngredientDao;
-import com.oliveira.meucaixa.database.SaleDao;
-import com.oliveira.meucaixa.models.Ingredient;
-import com.oliveira.meucaixa.models.Product;
-import com.oliveira.meucaixa.models.ProductIngredient;
-import com.oliveira.meucaixa.models.SaleItem;
-import com.oliveira.meucaixa.services.SaleService;
+import com.oliveira.meucaixa.model.repository.AppDatabase;
+import com.oliveira.meucaixa.model.dao.IngredientDao;
+import com.oliveira.meucaixa.model.dao.ProductDao;
+import com.oliveira.meucaixa.model.dao.ProductIngredientDao;
+import com.oliveira.meucaixa.model.dao.SaleDao;
+import com.oliveira.meucaixa.model.entity.Ingredient;
+import com.oliveira.meucaixa.model.entity.Product;
+import com.oliveira.meucaixa.model.entity.ProductIngredient;
+import com.oliveira.meucaixa.model.entity.SaleItem;
+import com.oliveira.meucaixa.model.service.SaleService;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -161,7 +162,7 @@ public class InventoryControlTest {
     }
     
     @Test
-    public void testProductStockDoesNotDropBelowZero() {
+    public void testSaleWithInsufficientStockIsCancelled() {
         long userId = 1L;
         long productId = 100L;
         
@@ -173,17 +174,13 @@ public class InventoryControlTest {
         
         SaleItem cartItem = new SaleItem(0L, productId, "Produto", BigDecimal.valueOf(10.0), BigDecimal.valueOf(5.0), 5.0);
         
-        saleService.processCheckoutAsync(userId, BigDecimal.valueOf(50.0), BigDecimal.valueOf(20.0), Collections.singletonList(cartItem), new SaleService.CheckoutCallback() {
-            @Override
-            public void onSuccess() {}
-            @Override
-            public void onError(Exception e) {}
-        });
+        SaleService.CheckoutCallback callback = mock(SaleService.CheckoutCallback.class);
+        saleService.processCheckoutAsync(userId, BigDecimal.valueOf(50.0), BigDecimal.valueOf(20.0), Collections.singletonList(cartItem), callback);
 
-        ArgumentCaptor<Product> productCaptor = ArgumentCaptor.forClass(Product.class);
-        verify(mockProductDao).update(productCaptor.capture());
-
-        // O estoque não pode ficar negativo, deve parar em 0
-        assertEquals(0.0, productCaptor.getValue().getStock(), 0.001);
+        // RF12: saldo negativo cancela a venda inteira e informa o operador
+        verify(callback).onError(any(IllegalStateException.class));
+        verify(callback, never()).onSuccess();
+        verify(mockProductDao, never()).update(any(Product.class));
+        verify(mockSaleDao, never()).insertSaleItems(any());
     }
 }

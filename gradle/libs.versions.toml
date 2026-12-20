@@ -1,14 +1,17 @@
 [versions]
-agp = "9.4.0"
-kotlin = "1.9.22"
+agp = "9.5.3"
+# Kotlin: usa a versão embutida no AGP 9 (2.2.10); não declarar aqui.
+ksp = "2.3.16"
+coroutines = "1.10.2"
 appcompat = "1.6.1"
 material = "1.12.0"
 activity = "1.9.0"
 constraintlayout = "2.1.4"
 navigation = "2.7.7"
 lifecycle = "2.7.0"
-room = "2.6.1"
+room = "2.8.5"
 junit = "4.13.2"
+mockito = "5.21.0"
 extJunit = "1.1.5"
 espressoCore = "3.5.1"
 
@@ -30,6 +33,10 @@ lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-view
 lifecycle-livedata-ktx = { group = "androidx.lifecycle", name = "lifecycle-livedata-ktx", version.ref = "lifecycle" }
 lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 
+# --- COROUTINES ---
+coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+
 # --- ROOM ---
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
@@ -37,10 +44,10 @@ room-compiler = { group = "androidx.room", name = "room-compiler", version.ref =
 
 # --- TEST ---
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
 ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "extJunit" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
