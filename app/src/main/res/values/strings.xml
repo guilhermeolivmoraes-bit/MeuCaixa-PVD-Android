@@ -1,3 +1,149 @@
 <resources>
+    <!-- Textos comuns -->
     <string name="app_name">Meu Caixa</string>
+    <string name="welcome">Bem-vindo(a)</string>
+    <string name="sign_up">Inscrever-se</string>
+    <string name="log_in">Entrar</string>
+    <string name="login_title">Entrar no Meu Caixa</string>
+    <string name="full_name">Nome Completo</string>
+    <string name="birth_date">Data de Nascimento</string>
+    <string name="sign_up_prompt">Inscreva-se</string>
+    <string name="switch_user">Entrar com outro usuário</string>
+    <string name="confirm_sign_up">Confirmar Inscrição</string>
+    <string name="my_products">Meus Produtos</string>
+    <string name="today_sales">Vendas de Hoje</string>
+    <string name="see_reports">Ver Relatórios</string>
+    <string name="reports">Relatórios</string>
+    <string name="today_sales_header">VENDAS DE HOJE</string>
+    <string name="month_sales_header">VENDAS DO MÊS</string>
+    <string name="day_net_profit">LUCRO LÍQUIDO DIA</string>
+    <string name="month_net_profit">LUCRO LÍQUIDO MÊS</string>
+    <string name="stock">Estoque</string>
+    <string name="new_sale">Nova Venda</string>
+    <string name="search_product">Buscar produto…</string>
+    <string name="empty_cart">Carrinho vazio</string>
+    <string name="empty_cart_hint">Busque produtos acima</string>
+    <string name="total">TOTAL</string>
+    <string name="finalize_sale">Finalizar Venda</string>
+    <string name="add_product">Cadastrar Produto</string>
+    <string name="product_name">Nome do Produto</string>
+    <string name="product_name_example">Ex: Maçã Gala</string>
+    <string name="price">Preço (R$)</string>
+    <string name="money_example">0,00</string>
+    <string name="unit_each">Unidade (Un)</string>
+    <string name="unit_weight">Peso (Kg/g)</string>
+    <string name="own_production">Produção Própria</string>
+    <string name="cost_price">Custo de Aquisição (R$)</string>
+    <string name="manage_recipe">Gerenciar Insumos da Receita</string>
+    <string name="hint_fill_required_fields">Preencha os campos obrigatórios para salvar.</string>
+    <string name="save">Salvar</string>
+    <string name="delete">Excluir</string>
+    <string name="add_ingredient">Cadastrar Insumo</string>
+    <string name="ingredient_name">Nome do Insumo</string>
+    <string name="ingredient_name_example">Ex: Farinha de Trigo</string>
+    <string name="package_price">Preço da Embalagem (R$)</string>
+    <string name="recipe_ingredients">Insumos da Receita</string>
+    <string name="recipe_cost_alert">Aviso: Insumos com quantidade de embalagem zero geram custo R$ 0,00 na receita.</string>
+    <string name="select_ingredient">Selecione um Insumo</string>
+    <string name="add">Adicionar</string>
+    <string name="confirm_recipe">Confirmar Receita</string>
+    <string name="empty_list_title">Nenhum item encontrado</string>
+    <string name="empty_list_hint">Toque no botão + para adicionar um novo registro.</string>
+    <string name="own_production_help">Ative se este produto for fabricado utilizando insumos cadastrados.</string>
+    <string name="cost_price_help">Custo de compra dos fornecedores. Será usado no cálculo do lucro caso não seja de produção própria.</string>
+    <string name="error_required_field">Preencha este campo obrigatório</string>
+    <string name="error_invalid_value">Valor inválido</string>
+    <string name="cd_back">Voltar</string>
+    <string name="cd_edit">Editar %1$s</string>
+    <string name="cd_delete">Excluir %1$s</string>
+    <string name="cd_remove_from_cart">Remover %1$s do carrinho</string>
+    <string name="cd_decrease_quantity">Diminuir quantidade de %1$s</string>
+    <string name="cd_increase_quantity">Aumentar quantidade de %1$s</string>
+    <string name="cd_remove_ingredient">Remover %1$s da receita</string>
+    <string name="cancel">Cancelar</string>
+
+    <!-- Login e cadastro -->
+    <string name="no_account">Não tem conta?</string>
+    <string name="greeting">Olá, %1$s</string>
+    <string name="invalid_birth_date">Informe a data no formato dd/mm/aaaa</string>
+    <string name="birth_date_hint">dd/mm/aaaa</string>
+    <string name="hint_sign_up">Informe o nome completo e a data de nascimento para continuar.</string>
+    <string name="user_registered">Usuário cadastrado!</string>
+
+    <!-- Início e relatórios -->
+    <string name="home">Início</string>
+    <string name="make_backup">Fazer backup</string>
+    <string name="make_backup_hint">Salva uma cópia dos seus dados em um arquivo</string>
+    <string name="backup_in_progress">Salvando backup…</string>
+    <string name="backup_failed_to_open">Não há aplicativo para escolher onde salvar o arquivo.</string>
+    <string name="loading">Carregando…</string>
+    <string name="no_sales_this_month">Nenhuma venda registrada neste mês.</string>
+    <plurals name="sales_count">
+        <item quantity="one">%d venda</item>
+        <item quantity="many">%d vendas</item>
+        <item quantity="other">%d vendas</item>
+    </plurals>
+
+    <!-- Lista de produtos e insumos -->
+    <string name="products">Produtos</string>
+    <string name="ingredients">Insumos</string>
+    <string name="my_ingredients">Meus Insumos</string>
+    <string name="stock_value">Estoque: %1$s</string>
+    <string name="out_of_stock">Sem estoque</string>
+    <string name="low_stock">Estoque baixo</string>
+    <string name="package_value">Embalagem: %1$s</string>
+    <string name="empty_products_title">Nenhum produto cadastrado</string>
+    <string name="empty_ingredients_title">Nenhum insumo cadastrado</string>
+    <string name="delete_product">Excluir Produto</string>
+    <string name="delete_product_message">Tem certeza que deseja excluir o produto \'%1$s\'?\n\nA receita dele também será apagada. Esta ação não pode ser desfeita.</string>
+    <string name="delete_ingredient">Excluir Insumo</string>
+    <string name="delete_ingredient_message">Tem certeza que deseja excluir o insumo \'%1$s\'?\n\nEle também será retirado das receitas que o utilizam. Esta ação não pode ser desfeita.</string>
+
+    <!-- Formulários -->
+    <string name="discard_draft">Descartar rascunho?</string>
+    <string name="discard_draft_message">Você tem alterações não salvas. Se você sair agora, os dados preenchidos serão perdidos.</string>
+    <string name="leave">Sair</string>
+    <string name="keep_editing">Continuar Editando</string>
+
+    <!-- Insumo -->
+    <string name="edit_ingredient">Editar Insumo</string>
+    <string name="measure_unit">Unidade de medida</string>
+    <string name="unit_un" translatable="false">un</string>
+    <string name="unit_g" translatable="false">g</string>
+    <string name="unit_kg" translatable="false">kg</string>
+    <string name="unit_ml" translatable="false">ml</string>
+    <string name="unit_l" translatable="false">L</string>
+    <string name="unit_un_name">Unidade</string>
+    <string name="unit_g_name">Grama</string>
+    <string name="unit_kg_name">Quilograma</string>
+    <string name="unit_ml_name">Mililitro</string>
+    <string name="unit_l_name">Litro</string>
+    <string name="unit_locked">Remova o insumo das receitas para mudar a unidade</string>
+    <string name="package_quantity">Quantidade na Embalagem (%1$s)</string>
+    <string name="current_stock">Estoque Atual (%1$s)</string>
+    <string name="error_integer">Informe um número inteiro</string>
+
+    <!-- Produto e receita -->
+    <string name="edit_product">Editar Produto</string>
+    <string name="sold_by">Vendido por</string>
+    <string name="quantity_used">Quantidade</string>
+    <string name="quantity_used_in_unit">Quantidade (%1$s)</string>
+    <string name="recipe_total_cost">Custo Total da Receita: %1$s</string>
+    <string name="recipe_item_cost">Custo: %1$s</string>
+    <string name="empty_recipe">Nenhum insumo na receita.</string>
+    <string name="no_ingredients_to_choose">Cadastre um insumo antes de montar a receita.</string>
+    <string name="error_select_ingredient">Selecione um insumo da lista</string>
+    <string name="error_duplicate_ingredient">Este insumo já está na receita</string>
+    <string name="error_recipe_quantity">Informe uma quantidade válida, maior que zero</string>
+    <string name="recipe_confirmed">Receita confirmada. Salve o produto para gravá-la.</string>
+    <string name="remove">Remover</string>
+    <string name="remove_ingredient">Remover Insumo</string>
+    <string name="remove_ingredient_message">Tem certeza que deseja remover \'%1$s\' desta receita?</string>
+
+    <!-- Venda -->
+    <string name="sale_saved">Venda salva com sucesso!</string>
+    <string name="sale_error">Erro na Venda</string>
+    <string name="saving_sale">Registrando a venda…</string>
+    <string name="no_products_found">Nenhum produto com estoque encontrado.</string>
+    <string name="understood">OK</string>
 </resources>

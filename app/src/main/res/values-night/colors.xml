@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cores semânticas do tema escuro. -->
+    <color name="app_background">#000000</color>
+    <color name="app_surface">#151515</color>
+    <color name="app_text">#EEEEEE</color>
+    <color name="app_text_secondary">#BDBDBD</color>
+    <color name="app_primary">#26C281</color>
+    <color name="app_on_primary">#000000</color>
+    <color name="app_selected">#0B3D2A</color>
+    <color name="app_error">#FF8B94</color>
+    <color name="app_on_error">#000000</color>
+    <color name="app_outline">#828791</color>
+    <color name="app_input">#212121</color>
+    <color name="app_quantity_button">#212121</color>
+    <color name="app_disabled">#2A2D32</color>
+    <color name="app_on_disabled">#B8BCC4</color>
+</resources>

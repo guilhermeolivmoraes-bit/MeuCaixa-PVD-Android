@@ -1,0 +1,36 @@
+package com.oliveira.meucaixa.model.service
+
+import com.oliveira.meucaixa.model.entity.Product
+import com.oliveira.meucaixa.model.entity.ProductIngredient
+import com.oliveira.meucaixa.model.repository.ProductRepository
+import kotlinx.coroutines.flow.Flow
+
+class ProductService(private val repository: ProductRepository) {
+
+    fun observeProducts(userId: Long): Flow<List<Product>> = repository.observeProducts(userId)
+
+    /** Busca incremental da venda (RF10): só produtos com estoque. */
+    fun searchAvailable(userId: Long, text: String): Flow<List<Product>> =
+        repository.searchAvailable(userId, text)
+
+    suspend fun getProduct(productId: Long, userId: Long): Product? =
+        repository.getProduct(productId, userId)
+
+    suspend fun getRecipe(productId: Long): List<ProductIngredient> = repository.getRecipe(productId)
+
+    /** Insere o produto novo (id zero) ou atualiza o existente, junto com a receita. */
+    suspend fun save(product: Product, recipe: List<ProductIngredient>) {
+        if (product.id == 0L) {
+            repository.saveProductWithIngredients(product, recipe)
+        } else {
+            repository.updateProductWithIngredients(product, recipe)
+        }
+    }
+
+    /** @throws BusinessRuleException se o produto já tiver sido vendido; o histórico é preservado. */
+    suspend fun delete(productId: Long) {
+        if (!repository.deleteIfNeverSold(productId)) {
+            throw BusinessRuleException("Produto com vendas registradas não pode ser excluído")
+        }
+    }
+}

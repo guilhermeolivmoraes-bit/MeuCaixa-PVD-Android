@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/empty_state_view"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:gravity="center"
@@ -10,18 +9,20 @@
     >
 
     <ImageView
+        android:id="@+id/image_empty"
         android:layout_width="64dp"
         android:layout_height="64dp"
-        android:contentDescription="Lista Vazia"
-        android:src="@drawable/ic_shopping_cart"
-        app:tint="@color/gray_400" />
+        android:contentDescription="@null"
+            android:importantForAccessibility="no"
+        android:src="@drawable/ic_products"
+        app:tint="?attr/colorOnSurfaceVariant" />
 
     <TextView
         android:id="@+id/text_empty_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Nenhum item encontrado"
+        android:text="@string/empty_list_title"
         android:textColor="?attr/colorOnSurface"
         android:textSize="20sp"
         android:textStyle="bold" />
@@ -32,7 +33,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:gravity="center"
-        android:text="Toque no botão + para adicionar um novo registro."
+        android:text="@string/empty_list_hint"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="16sp" />
 

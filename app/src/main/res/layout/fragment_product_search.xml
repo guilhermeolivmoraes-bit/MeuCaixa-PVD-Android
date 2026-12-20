@@ -11,7 +11,7 @@
         android:layout_height="match_parent">
 
         <ImageButton
-        android:contentDescription="@string/app_name"
+        android:contentDescription="@string/cd_back"
             android:id="@+id/button_back"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -29,15 +29,18 @@
             android:layout_height="60dp"
             android:layout_marginEnd="16dp"
             android:layout_marginStart="8dp"
-            android:background="?attr/editTextBackground"
+            android:background="@drawable/edit_text_background"
             android:drawableStart="@drawable/ic_search"
             android:drawablePadding="12dp"
-            android:drawableTint="@color/gray_600"
-            android:hint="Buscar produto..."
+            android:drawableTint="?attr/colorOnSurfaceVariant"
+            android:hint="@string/search_product"
+            android:importantForAutofill="no"
             android:inputType="text"
+            tools:targetApi="26"
             android:imeOptions="actionSearch"
             android:paddingHorizontal="20dp"
             android:textColor="?attr/colorOnSurface"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
             app:layout_constraintBottom_toBottomOf="@+id/button_back"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/button_back"
@@ -54,6 +57,18 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/edit_text_real_search"
             tools:listitem="@layout/item_search_result" />
+
+        <TextView
+            android:id="@+id/text_search_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="24dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:text="@string/loading"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
+            app:layout_constraintTop_toBottomOf="@+id/edit_text_real_search" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </FrameLayout>

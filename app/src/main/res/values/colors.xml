@@ -1,46 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Cores base do App -->
-    <color name="black">#FF000000</color>
+    <!-- Cores semânticas do tema claro; cada uma tem seu par em values-night. Contraste mínimo: 4,5 em texto e 3 em bordas e ícones. -->
+    <color name="app_background">#FFFFFF</color>
+    <color name="app_surface">#F5F5F5</color>
+    <color name="app_text">#000000</color>
+    <color name="app_text_secondary">#424242</color>
+    <color name="app_primary">#047857</color>
+    <color name="app_on_primary">#FFFFFF</color>
+    <color name="app_selected">#D1FAE5</color>
+    <color name="app_error">#B3261E</color>
+    <color name="app_on_error">#FFFFFF</color>
+    <color name="app_outline">#737373</color>
+    <color name="app_input">#FFFFFF</color>
+    <color name="app_quantity_button">#EEEEEE</color>
+    <color name="app_disabled">#E0E0E0</color>
+    <color name="app_on_disabled">#525252</color>
+    <color name="app_scrim">#80000000</color>
     <color name="white">#FFFFFFFF</color>
-
-    <!-- Soft UI (Vibrante) -->
-    <!-- Unificamos a cor primária para manter a identidade em ambos os modos -->
-    <color name="green_primary">#26C281</color>
-    <color name="green_primary_light">#D1FAE5</color>
-    <color name="green_primary_dark">#059669</color>
-
-    <color name="green_pastel">@color/green_primary_light</color>
-    <color name="green_pastel_light">@color/green_primary_light</color>
-    <color name="green_pastel_dark">@color/green_primary</color>
-    <color name="green_pastel_variant">@color/green_primary</color>
-    <color name="red_pastel">#FF8B94</color>
-    <color name="red_pastel_dark">#E57373</color>
-
-    <!-- Tons de Verde Originais (Apenas aliases) -->
-    <color name="green_100">@color/green_pastel</color>
-    <color name="green_200">@color/green_pastel_variant</color>
-    <color name="green_500">@color/green_pastel</color>
-    <color name="green_700">#4CAF50</color>
-
-    <!-- Claro: Branco puro no fundo, cards em cinza gelo -->
-    <color name="background_light">#FFFFFF</color>
-    <color name="card_light">#F5F5F5</color>
-    
-    <!-- Escuro: Preto escuro neutro. Adeus ao tom azulado. -->
-    <color name="background_dark">#000000</color>
-    <color name="card_dark">#151515</color>
-
-    <!-- Tons de Cinza Neutros -->
-    <color name="gray_200">#EEEEEE</color>
-    <color name="gray_300">#E0E0E0</color>
-    <color name="gray_400">#BDBDBD</color>
-    <color name="gray_500">#9E9E9E</color>
-    <color name="gray_600">#757575</color>
-    <color name="gray_700">#616161</color>
-    <color name="gray_800">#424242</color>
-    <color name="gray_900">#212121</color>
-
-    <!-- Tons de Vermelho -->
-    <color name="red_500">@color/red_pastel</color>
 </resources>

@@ -11,8 +11,8 @@
     app:cardBackgroundColor="?attr/colorSurface"
     app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/separatorColor"
-    app:strokeWidth="0.5dp">
+    app:strokeColor="?attr/colorOutline"
+    app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -45,6 +45,7 @@
                 android:layout_marginTop="4dp"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="16sp"
+                android:fontFeatureSettings="tnum"
                 tools:text="Descrição ou Preço secundário" />
                 
             <LinearLayout
@@ -55,13 +56,13 @@
                 android:layout_marginTop="4dp">
                 
                 <ImageView
-        android:contentDescription="Imagem"
+        android:contentDescription="@string/low_stock"
                     android:id="@+id/icon_warning"
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:src="@drawable/ic_warning"
                     android:visibility="gone"
-                    app:tint="@color/red_pastel"
+                    app:tint="?attr/colorError"
                     tools:visibility="visible"
                     android:layout_marginEnd="4dp"/>
                 
@@ -71,12 +72,13 @@
                     android:layout_height="wrap_content"
                     android:textSize="14sp"
                     android:textStyle="bold"
+                    android:fontFeatureSettings="tnum"
                     tools:text="Estoque: 10" />
             </LinearLayout>
 
         </LinearLayout>
 
-        <!-- Ações Translúcidas -->
+        <!-- Ações; a descrição com o nome do item é definida no adapter -->
         <LinearLayout
             android:id="@+id/actions_container"
             android:layout_width="wrap_content"
@@ -87,29 +89,27 @@
             app:layout_constraintBottom_toBottomOf="parent">
 
             <ImageButton
-        android:contentDescription="@string/app_name"
+                tools:ignore="ContentDescription"
                 android:id="@+id/btn_edit"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginEnd="8dp"
                 android:src="@drawable/ic_edit"
                 android:background="@drawable/rounded_icon_background"
                 android:backgroundTint="?attr/colorPrimary"
-                android:alpha="0.8"
-                android:padding="8dp"
+                android:padding="12dp"
                 app:tint="?attr/colorOnPrimary" />
 
             <ImageButton
-        android:contentDescription="@string/app_name"
+                tools:ignore="ContentDescription"
                 android:id="@+id/btn_delete"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:src="@drawable/ic_delete"
                 android:background="@drawable/rounded_icon_background"
-                android:backgroundTint="@color/red_pastel"
-                android:alpha="0.8"
-                android:padding="8dp"
-                app:tint="@color/white" />
+                android:backgroundTint="?attr/colorError"
+                android:padding="12dp"
+                app:tint="?attr/colorOnError" />
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

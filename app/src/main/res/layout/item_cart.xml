@@ -7,7 +7,7 @@
     app:cardBackgroundColor="?attr/colorSurface"
     app:cardCornerRadius="16dp"
     app:cardElevation="2dp"
-    app:strokeColor="@color/gray_300"
+    app:strokeColor="?attr/colorOutline"
     app:strokeWidth="1dp"
     android:layout_marginBottom="12dp">
 
@@ -32,24 +32,24 @@
 
         <!-- Botão de Excluir -->
         <ImageButton
-        android:contentDescription="@string/app_name"
+            tools:ignore="ContentDescription"
             android:id="@+id/button_delete_item"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_delete"
-            app:tint="@color/red_500"
+            app:tint="?attr/colorError"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <!-- Controles de Quantidade -->
         <ImageButton
-        android:contentDescription="@string/app_name"
+            tools:ignore="ContentDescription"
             android:id="@+id/button_decrease_quantity"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginTop="16dp"
-            android:background="?attr/quantityButtonBackground" 
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/quantity_button_background" 
             android:src="@drawable/ic_remove"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/text_cart_item_name"
@@ -57,9 +57,12 @@
 
         <TextView
             android:id="@+id/text_cart_item_quantity"
+            android:fontFeatureSettings="tnum"
             android:layout_width="wrap_content"
             android:layout_height="0dp"
             android:gravity="center"
+            android:minWidth="56dp"
+            android:accessibilityLiveRegion="polite"
             android:paddingHorizontal="16dp"
             android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
@@ -70,11 +73,11 @@
             tools:text="1" />
 
         <ImageButton
-        android:contentDescription="@string/app_name"
+            tools:ignore="ContentDescription"
             android:id="@+id/button_increase_quantity"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="?attr/quantityButtonBackground" 
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/quantity_button_background" 
             android:src="@drawable/ic_add"
             app:layout_constraintStart_toEndOf="@+id/text_cart_item_quantity"
             app:layout_constraintTop_toTopOf="@+id/button_decrease_quantity"
@@ -83,6 +86,7 @@
         <!-- Preço Total do Item -->
         <TextView
             android:id="@+id/text_cart_item_price"
+            android:fontFeatureSettings="tnum"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="?attr/colorPrimary"

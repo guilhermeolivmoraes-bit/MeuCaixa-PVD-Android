@@ -14,7 +14,7 @@
 
         <!-- Cabeçalho -->
         <ImageButton
-        android:contentDescription="@string/app_name"
+        android:contentDescription="@string/cd_back"
             android:id="@+id/button_back"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:text="Nova Venda"
+            android:text="@string/new_sale"
             android:textColor="?attr/colorOnSurface"
             android:textSize="30sp"
             android:textStyle="bold"
@@ -39,23 +39,20 @@
             app:layout_constraintStart_toEndOf="@+id/button_back"
             app:layout_constraintTop_toTopOf="@+id/button_back" />
 
-        <!-- Barra de Busca (Fake) -->
-        <EditText
-            android:id="@+id/edit_text_search"
+        <!-- Abre a tela de busca -->
+        <Button
+            android:id="@+id/button_search_product"
+            style="@style/Widget.App.Button.Outlined"
             android:layout_width="0dp"
-            android:layout_height="60dp"
+            android:layout_height="wrap_content"
             android:layout_margin="24dp"
-            android:background="?attr/editTextBackground"
-            android:drawableStart="@drawable/ic_search"
-            android:drawablePadding="12dp"
-            android:drawableTint="@color/gray_600"
-            android:hint="Buscar produto..."
-            android:inputType="none"
-            android:focusable="false"
-            android:clickable="true"
-            android:cursorVisible="false"
-            android:paddingHorizontal="20dp"
-            android:textColor="?attr/colorOnSurface"
+            android:gravity="start|center_vertical"
+            android:minHeight="60dp"
+            android:text="@string/search_product"
+            android:textSize="16sp"
+            app:cornerRadius="8dp"
+            app:icon="@drawable/ic_search"
+            app:iconGravity="start"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/button_back" />
@@ -70,21 +67,22 @@
             app:layout_constraintBottom_toTopOf="@+id/footer"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/edit_text_search"
+            app:layout_constraintTop_toBottomOf="@+id/button_search_product"
             android:paddingTop="16dp">
 
             <ImageView
-        android:contentDescription="Imagem"
+        android:contentDescription="@null"
+            android:importantForAccessibility="no"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:src="@drawable/ic_shopping_cart"
-                app:tint="@color/gray_400" />
+                app:tint="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Carrinho vazio"
+                android:text="@string/empty_cart"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -93,8 +91,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Busque produtos acima"
-                android:textColor="@color/gray_600"
+                android:text="@string/empty_cart_hint"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="16sp" />
         </LinearLayout>
 
@@ -107,7 +105,13 @@
             android:visibility="gone"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             app:layout_constraintBottom_toTopOf="@+id/footer"
-            app:layout_constraintTop_toBottomOf="@+id/edit_text_search" />
+            app:layout_constraintTop_toBottomOf="@+id/button_search_product" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorOutline"
+            app:layout_constraintBottom_toTopOf="@+id/footer" />
 
         <!-- Rodapé -->
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -115,7 +119,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?android:attr/colorBackground"
-            android:elevation="10dp"
             android:padding="24dp"
             app:layout_constraintBottom_toBottomOf="parent">
 
@@ -123,8 +126,8 @@
                 android:id="@+id/label_total"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="TOTAL"
-                android:textColor="@color/gray_700"
+                android:text="@string/total"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 app:layout_constraintStart_toStartOf="parent"
@@ -134,7 +137,9 @@
                 android:id="@+id/text_total_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="R$ 0.00"
+                android:accessibilityLiveRegion="polite"
+                android:fontFeatureSettings="tnum"
+                tools:text="R$ 0,00"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="34sp"
                 android:textStyle="bold"
@@ -146,7 +151,7 @@
                 android:layout_width="0dp"
                 android:layout_height="65dp"
                 android:layout_marginTop="16dp"
-                android:text="Finalizar Venda"
+                android:text="@string/finalize_sale"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 app:cornerRadius="16dp"
@@ -163,7 +168,7 @@
         android:id="@+id/overlay_loading"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#80000000"
+        android:background="@color/app_scrim"
         android:clickable="true"
         android:focusable="true"
         android:visibility="gone">
@@ -172,6 +177,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:contentDescription="@string/saving_sale"
             android:indeterminate="true"
             app:indicatorColor="?attr/colorPrimary" />
     </FrameLayout>

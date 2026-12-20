@@ -1,287 +1,231 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
+    android:orientation="vertical"
     tools:context=".view.products.AddEditProductFragment">
 
-    <!-- Cabeçalho -->
-    <ImageButton
-        android:contentDescription="@string/app_name"
-        android:id="@+id/button_back"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:src="@drawable/ic_arrow_back"
-        app:tint="?attr/colorOnSurface"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/text_title"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:text="Cadastrar Produto"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="30sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="@+id/button_back"
-        app:layout_constraintStart_toEndOf="@+id/button_back"
-        app:layout_constraintTop_toTopOf="@+id/button_back" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/button_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_back"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="?attr/colorOnSurface" />
+
+        <TextView
+            android:id="@+id/text_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:text="@string/add_product"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/loading"
+        android:indeterminate="true"
+        android:visibility="gone" />
 
     <ScrollView
-        android:layout_width="0dp"
+        android:id="@+id/form_scroll"
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/bottom_action_bar"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/button_back"
-        android:layout_marginTop="16dp">
+        android:layout_weight="1">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
             android:paddingBottom="24dp">
-
-            <!-- Campos de Entrada -->
-            <TextView
-                android:id="@+id/label_product_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="16dp"
-                android:text="Nome do Produto"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="18sp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layout_product_name"
-                android:layout_width="0dp"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="8dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/label_product_name">
+                android:layout_marginTop="16dp"
+                android:hint="@string/product_name"
+                app:placeholderText="@string/product_name_example">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edit_text_product_name"
                     android:layout_width="match_parent"
-                    android:layout_height="60dp"
-                    android:background="?attr/editTextBackground"
-                    android:hint="Ex: Maçã Gala"
-                    android:inputType="textCapSentences"
-                    android:paddingHorizontal="20dp"
-                    android:textColor="@color/edit_text_text_selector" />
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <TextView
-                android:id="@+id/label_product_price"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="24dp"
-                android:text="Preço (R$)"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="18sp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/layout_product_name" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layout_product_price"
-                android:layout_width="0dp"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="8dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/label_product_price">
+                android:layout_marginTop="16dp"
+                android:hint="@string/price"
+                app:placeholderText="@string/money_example">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edit_text_product_price"
                     android:layout_width="match_parent"
-                    android:layout_height="60dp"
-                    android:background="?attr/editTextBackground"
-                    android:hint="0,00"
-                    android:inputType="numberDecimal"
-                    android:paddingHorizontal="20dp"
-                    android:textColor="@color/edit_text_text_selector" />
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:inputType="numberDecimal" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
-                android:id="@+id/label_product_stock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
                 android:layout_marginTop="24dp"
-                android:text="Estoque"
+                android:text="@string/sold_by"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="18sp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/layout_product_price" />
+                android:textSize="18sp" />
 
             <RadioGroup
                 android:id="@+id/radio_group_unit_type"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/label_product_stock">
+                android:orientation="horizontal">
 
                 <RadioButton
                     android:id="@+id/radio_unidade"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Unidade (Un)"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:minHeight="48dp"
+                    android:text="@string/unit_each"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="16sp" />
 
                 <RadioButton
                     android:id="@+id/radio_peso"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="Peso (Kg/g)"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:minHeight="48dp"
+                    android:text="@string/unit_weight"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="16sp" />
             </RadioGroup>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layout_product_stock"
-                android:layout_width="0dp"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="8dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/radio_group_unit_type">
+                android:layout_marginTop="16dp"
+                android:hint="@string/stock">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edit_text_product_stock"
                     android:layout_width="match_parent"
-                    android:layout_height="60dp"
-                    android:background="?attr/editTextBackground"
-                    android:hint="0"
-                    android:inputType="number"
-                    android:paddingHorizontal="20dp"
-                    android:textColor="@color/edit_text_text_selector" />
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:inputType="number" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Nova seção de Produção e Custos -->
-            <com.google.android.material.switchmaterial.SwitchMaterial
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switch_own_production"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="24dp"
-                app:tooltipText="Ative se este produto for fabricado utilizando insumos cadastrados."
-                android:text="Produção Própria"
+                android:layout_marginTop="16dp"
+                android:minHeight="48dp"
+                android:text="@string/own_production"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="18sp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/layout_product_stock" />
+                app:tooltipText="@string/own_production_help" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layout_cost_price"
-                android:layout_width="0dp"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="24dp"
                 android:layout_marginTop="16dp"
-                android:textColorHint="@color/gray_600"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/switch_own_production">
+                android:hint="@string/cost_price"
+                app:placeholderText="@string/money_example">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edit_text_cost_price"
                     android:layout_width="match_parent"
-                    android:layout_height="60dp"
-                    android:background="?attr/editTextBackground"
-                    android:hint="Custo de Aquisição (R$)"
-                    app:tooltipText="Custo de compra dos fornecedores. Será usado no cálculo do lucro caso não seja de produção própria."
-                    android:inputType="numberDecimal"
-                    android:paddingHorizontal="20dp"
-                    android:textColor="@color/edit_text_text_selector" />
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    app:tooltipText="@string/cost_price_help"
+                    android:inputType="numberDecimal" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/button_manage_ingredients"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="0dp"
+                style="@style/Widget.App.Button.Outlined"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="24dp"
                 android:layout_marginTop="8dp"
-                android:text="Gerenciar Insumos da Receita"
-                android:textColor="?attr/colorPrimary"
+                android:minHeight="56dp"
+                android:text="@string/manage_recipe"
                 android:textSize="16sp"
                 android:visibility="gone"
-                app:icon="@drawable/ic_search"
-                app:iconGravity="textStart"
-                app:iconTint="?attr/colorPrimary"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/switch_own_production" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                app:icon="@drawable/ic_edit"
+                app:iconGravity="textStart" />
+        </LinearLayout>
     </ScrollView>
 
-    <!-- Rodapé de Botões Fixo -->
     <LinearLayout
-        android:id="@+id/bottom_action_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="24dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="24dp"
-        android:background="?attr/colorSurface"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:elevation="8dp">
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp">
 
         <TextView
             android:id="@+id/text_save_hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Preencha os campos obrigatórios para salvar."
-            android:textColor="?attr/colorError"
-            android:textSize="14sp"
-            android:visibility="gone" />
+            android:text="@string/hint_fill_required_fields"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="14sp" />
 
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/button_save"
             android:layout_width="match_parent"
-            android:layout_height="65dp"
-            android:text="Salvar"
+            android:layout_height="wrap_content"
+            android:minHeight="60dp"
+            android:text="@string/save"
             app:cornerRadius="16dp"
             app:icon="@drawable/ic_save"
             app:iconGravity="textStart" />
 
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/button_delete"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/Widget.App.Button.Delete"
             android:layout_width="match_parent"
-            android:layout_height="65dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Excluir"
-            android:textColor="@color/red_500"
+            android:minHeight="60dp"
+            android:text="@string/delete"
+            android:visibility="gone"
             app:cornerRadius="16dp"
             app:icon="@drawable/ic_delete"
-            app:iconGravity="textStart"
-            app:iconTint="@color/red_500"
-            app:strokeColor="@color/red_500"
-            app:strokeWidth="2dp" />
+            app:iconGravity="textStart" />
     </LinearLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

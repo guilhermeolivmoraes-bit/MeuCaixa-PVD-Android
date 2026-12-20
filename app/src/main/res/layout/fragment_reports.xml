@@ -18,7 +18,7 @@
             android:id="@+id/text_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Relatórios"
+            android:text="@string/reports"
             android:textColor="?attr/colorOnSurface"
             android:textSize="34sp"
             android:textStyle="bold"
@@ -35,7 +35,8 @@
             app:cardCornerRadius="20dp"
             app:cardElevation="0dp"
             app:layout_constraintTop_toBottomOf="@+id/text_title"
-            app:strokeWidth="0dp">
+            app:strokeColor="?attr/colorOutline"
+        app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -49,7 +50,8 @@
                     android:gravity="center_vertical">
 
                     <ImageView
-        android:contentDescription="Imagem"
+        android:contentDescription="@null"
+            android:importantForAccessibility="no"
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:background="@drawable/rounded_icon_background"
@@ -63,7 +65,7 @@
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="VENDAS DE HOJE"
+                        android:text="@string/today_sales_header"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -71,6 +73,7 @@
 
                 <TextView
                     android:id="@+id/text_today_sales_value"
+                android:fontFeatureSettings="tnum"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -81,6 +84,7 @@
 
                 <TextView
                     android:id="@+id/text_today_sales_count"
+                android:fontFeatureSettings="tnum"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="?attr/colorOnSurfaceVariant"
@@ -99,7 +103,8 @@
             app:cardCornerRadius="20dp"
             app:cardElevation="0dp"
             app:layout_constraintTop_toBottomOf="@+id/card_today_sales"
-            app:strokeWidth="0dp">
+            app:strokeColor="?attr/colorOutline"
+        app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -113,7 +118,8 @@
                     android:gravity="center_vertical">
 
                     <ImageView
-        android:contentDescription="Imagem"
+        android:contentDescription="@null"
+            android:importantForAccessibility="no"
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:background="@drawable/rounded_icon_background"
@@ -126,7 +132,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:text="VENDAS DO MÊS"
+                        android:text="@string/month_sales_header"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -134,6 +140,7 @@
 
                 <TextView
                     android:id="@+id/text_month_sales_value"
+                android:fontFeatureSettings="tnum"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -144,6 +151,7 @@
 
                 <TextView
                     android:id="@+id/text_month_sales_count"
+                android:fontFeatureSettings="tnum"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="?attr/colorOnSurfaceVariant"
@@ -152,15 +160,16 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Cards de Ticket Médio -->
+        <!-- Cards de lucro líquido -->
         <GridLayout
+            android:id="@+id/grid_net_profit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:columnCount="2"
             app:layout_constraintTop_toBottomOf="@id/card_month_sales">
 
-            <!-- Ticket Médio Dia -->
+            <!-- Lucro líquido do dia -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -169,7 +178,8 @@
                 app:cardBackgroundColor="?attr/colorSurface"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:strokeWidth="0dp">
+                app:strokeColor="?attr/colorOutline"
+        app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -180,12 +190,13 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="LUCRO LÍQUIDO DIA"
+                        android:text="@string/day_net_profit"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="12sp" />
+                        android:textSize="14sp" />
 
                     <TextView
-                        android:id="@+id/text_avg_ticket_day"
+                        android:id="@+id/text_net_profit_day"
+                android:fontFeatureSettings="tnum"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="?attr/colorOnSurface"
@@ -195,7 +206,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Ticket Médio Mês -->
+            <!-- Lucro líquido do mês -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -204,7 +215,8 @@
                 app:cardBackgroundColor="?attr/colorSurface"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:strokeWidth="0dp">
+                app:strokeColor="?attr/colorOutline"
+        app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -215,12 +227,13 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="LUCRO LÍQUIDO MÊS"
+                        android:text="@string/month_net_profit"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="12sp" />
+                        android:textSize="14sp" />
 
                     <TextView
-                        android:id="@+id/text_avg_ticket_month"
+                        android:id="@+id/text_net_profit_month"
+                android:fontFeatureSettings="tnum"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="?attr/colorOnSurface"
@@ -231,6 +244,19 @@
             </com.google.android.material.card.MaterialCardView>
 
         </GridLayout>
+
+        <!-- Carregando, sem vendas ou erro -->
+        <TextView
+            android:id="@+id/text_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:text="@string/loading"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
+            app:layout_constraintTop_toBottomOf="@id/grid_net_profit" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>
