@@ -45,9 +45,16 @@ Refatorar o aplicativo Android nativo de Ponto de Venda (PDV) **Meu Caixa** (atu
 - **RF04 — Origem e custo do produto:** distinguir produto de revenda (com custo de aquisição) e produto de produção própria (`AddEditProductFragment`, `Product`).
 - **RF05 — Edição e exclusão de produto:** editar produto preservando campos não alterados e excluir mediante confirmação explícita alertando sobre efeito em cascata (`AddEditProductFragment`, `ProductAdapter`, `ProductDao`).
 - **RF06 — Cadastro de insumo:** cadastrar insumo com nome, preço da embalagem (`BigDecimal`), quantidade na embalagem, unidade de medida e estoque atual (`AddEditIngredientFragment`, `IngredientService`, `IngredientDao`).
+  - **Unidades suportadas:** `un` (ex.: ovo avulso ou cartela com 12/20/30 unidades), peso (`kg` / `g`) e volume (`L` / `ml`, ex.: óleo, leite, essência). A unidade é gravada na coluna existente `ingredients.unitOfMeasure`, sem alterar o schema v12.
 - **RF07 — Edição e exclusão de insumo:** editar e excluir insumo cadastrado mediante confirmação explícita (`AddEditIngredientFragment`, `IngredientAdapter`).
 - **RF08 — Composição de receita:** associar insumos e quantidades utilizadas a um produto de produção própria sem abandonar o formulário (`RecipeIngredientsBottomSheet`, `ProductIngredientDao`).
+  - **Consistência de unidade:** a quantidade utilizada na receita e a baixa de estoque usam a mesma unidade cadastrada no insumo, sem conversão cruzada oculta nesta fase.
 - **RF09 — Cálculo proporcional de custo:** calcular custo unitário do produto a partir do custo proporcional dos insumos da receita, alertando se algum insumo estiver sem quantidade de embalagem informada (`SaleService`, `ProductIngredient`, `Ingredient`).
+  - **Precisão:** em `packagePrice * quantityUsed / packageQuantity`, multiplicar antes de dividir (ou manter escala intermediária mínima de 6 casas) e aplicar `HALF_UP` (escala 2) apenas no resultado final, para não zerar nem distorcer o custo de insumos em `ml` e `g`.
+  - **Testes unitários obrigatórios (Etapa 3):**
+    1. Cartela de ovos (`un`): 30 un por `R$ 18,00`, usando 3 un → `R$ 1,80`.
+    2. Óleo (`ml`): 900 ml por `R$ 7,20`, usando 100 ml → `R$ 0,80` (não pode distorcer para `R$ 1,00`).
+    3. Farinha (`kg` com 3 casas ou `g`): 1 kg por `R$ 6,00`, usando 250 g → `R$ 1,50`, com embalagem e uso na mesma unidade (1,000 e 0,250 `kg`, ou 1000 e 250 `g`).
 - **RF10 — Busca incremental de produto:** localizar produto por nome com filtragem incremental e exibição de estoque e preço (`ProductSearchFragment`, `NewSaleViewModel`, `ProductDao`).
 - **RF11 — Composição de carrinho:** montar carrinho com múltiplos itens, quantidades ajustáveis e total atualizado em tempo real (`NewSaleFragment`, `CartAdapter`, `NewSaleViewModel`).
 - **RF12 — Fechamento de venda atômico:** finalizar venda em transação atômica com baixa automática de estoque de produtos e insumos; se algum item não existir ou resultar em saldo negativo, executar rollback completo e informar o operador preservando o carrinho (`SaleService`, `SaleDao`).
@@ -98,8 +105,11 @@ Baseados nas 8 diretrizes da monografia (D1–D8), WCAG 2.1 AA, Heurísticas de 
 1. **Etapa 1 — Build Gradle:** adicionar plugin Kotlin Android, KSP (substituindo `annotationProcessor` do Room), Coroutines e Lifecycle KTX; validar build com o código Java atual intacto.
 2. **Etapa 2 — Camada de Dados:** migrar `TypeConverter` (`BigDecimal`), as 6 entidades Room, `AppDatabase` (mantendo `MIGRATION_11_12`) e os 6 DAOs (`suspend` / `Flow`).
 3. **Etapa 3 — Regras de Negócio e Repositórios:** migrar `SessionManager`, utilitários de backup/máscaras, `ProductRepository`, `IngredientRepository`, `SaleRepository`, `ProductService`, `IngredientService` e `SaleService` (substituindo `ExecutorService` por Coroutines + `withTransaction`).
+   - Aplicar a regra de precisão do RF09 na camada de negócio, com os três testes unitários obrigatórios.
 4. **Etapa 4 — Camada de Estado:** criar `sealed interface UiState<out T>` e migrar os 7 `ViewModel`s para `viewModelScope` + `StateFlow`/`SharedFlow` com testes unitários.
 5. **Etapa 5 — Camada de UI:** migrar os 3 `Adapter`s (`ListAdapter` + `DiffUtil`), `RecipeIngredientsBottomSheet`, os `Fragment`s (coletando fluxos com `repeatOnLifecycle`) e `MainActivity`, preservando XML + ViewBinding.
+   - **Unidades de insumo (RF06/RF08):** adicionar seletor de unidade (`un`, `g`, `kg`, `ml`, `L`) no `AddEditIngredientFragment` e adaptar os rótulos de embalagem, estoque e receita (`RecipeIngredientsBottomSheet`) para exibir a unidade do insumo.
+   - **Entrada por unidade:** inteira simples para `un`, decimal simples para `g`/`ml` e `WeightTextWatcher` (3 casas) apenas para `kg`/`L`.
 
 ---
 

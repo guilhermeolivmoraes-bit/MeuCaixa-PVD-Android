@@ -7,9 +7,8 @@ import org.mockito.ArgumentCaptor;
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
 
-import com.oliveira.meucaixa.model.repository.AppDatabase;
+import com.oliveira.meucaixa.model.repository.SaleRepository;
 import com.oliveira.meucaixa.model.dao.IngredientDao;
 import com.oliveira.meucaixa.model.dao.ProductDao;
 import com.oliveira.meucaixa.model.dao.ProductIngredientDao;
@@ -20,9 +19,10 @@ import com.oliveira.meucaixa.model.entity.ProductIngredient;
 import com.oliveira.meucaixa.model.entity.SaleItem;
 import com.oliveira.meucaixa.model.service.SaleService;
 
+import kotlinx.coroutines.Dispatchers;
+
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -31,7 +31,6 @@ import static org.mockito.Mockito.when;
 public class InventoryControlTest {
 
     private SaleService saleService;
-    private AppDatabase mockDb;
     private SaleDao mockSaleDao;
     private ProductDao mockProductDao;
     private IngredientDao mockIngredientDao;
@@ -39,30 +38,15 @@ public class InventoryControlTest {
 
     @Before
     public void setup() {
-        mockDb = mock(AppDatabase.class);
         mockSaleDao = mock(SaleDao.class);
         mockProductDao = mock(ProductDao.class);
         mockIngredientDao = mock(IngredientDao.class);
         mockProductIngredientDao = mock(ProductIngredientDao.class);
 
-        // Mock runInTransaction para executar imediatamente
-        doAnswer(invocation -> {
-            Runnable runnable = invocation.getArgument(0);
-            runnable.run();
-            return null;
-        }).when(mockDb).runInTransaction(any(Runnable.class));
-
-        // Executor síncrono para testes
-        ExecutorService syncExecutor = mock(ExecutorService.class);
-        doAnswer(invocation -> {
-            Runnable runnable = invocation.getArgument(0);
-            runnable.run();
-            return null;
-        }).when(syncExecutor).execute(any(Runnable.class));
-
+        // Dispatcher sem troca de thread: o callback roda antes de processCheckoutAsync retornar
         saleService = new SaleService(
-                mockDb, mockSaleDao, mockProductDao,
-                mockIngredientDao, mockProductIngredientDao, syncExecutor
+                new ImmediateTransactionRunner(), new SaleRepository(mockSaleDao), mockProductDao,
+                mockIngredientDao, mockProductIngredientDao, Dispatchers.getUnconfined()
         );
     }
 
