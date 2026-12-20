@@ -45,6 +45,11 @@
         <item name="strokeWidth">2dp</item>
     </style>
 
+    <style name="Widget.App.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/input_stroke</item>
+        <item name="boxBackgroundMode">outline</item>
+    </style>
+
     <!-- Dinheiro e contagens: algarismos de largura fixa (RNF06) -->
     <style name="Widget.App.Number" parent="Widget.AppCompat.TextView">
         <item name="android:fontFeatureSettings">tnum</item>

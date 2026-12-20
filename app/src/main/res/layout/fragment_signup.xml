@@ -1,64 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
+    android:fillViewport="true"
     tools:context=".view.auth.SignUpFragment">
 
-    <TextView
-        android:id="@+id/text_title_signup"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/sign_up"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="34sp"
-        android:textStyle="bold"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="64dp" />
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp"
+        android:paddingTop="64dp"
+        android:paddingBottom="48dp">
 
-    <EditText
-        android:id="@+id/edit_text_name_signup"
-        android:layout_width="0dp"
-        android:layout_height="60dp"
-        android:hint="@string/full_name"
-        android:inputType="textPersonName|textCapWords"
-        android:background="@drawable/edit_text_background"
-        android:textColor="?attr/colorOnSurface"
-        app:layout_constraintTop_toBottomOf="@+id/text_title_signup"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginHorizontal="32dp"
-        android:layout_marginTop="32dp"
-        android:paddingHorizontal="20dp"/>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:text="@string/sign_up"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="34sp"
+            android:textStyle="bold"
+            tools:targetApi="28" />
 
-    <EditText
-        android:id="@+id/edit_text_dob_signup"
-        android:layout_width="0dp"
-        android:layout_height="60dp"
-        android:hint="@string/birth_date"
-        android:inputType="date"
-        android:background="@drawable/edit_text_background"
-        android:textColor="?attr/colorOnSurface"
-        app:layout_constraintTop_toBottomOf="@+id/edit_text_name_signup"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginHorizontal="32dp"
-        android:layout_marginTop="16dp"
-        android:paddingHorizontal="20dp"/>
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layout_name_signup"
+            style="@style/Widget.App.TextInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:hint="@string/full_name">
 
-    <Button
-        android:id="@+id/button_confirm_signup"
-        android:layout_width="0dp"
-        android:layout_height="60dp"
-        android:text="@string/confirm_sign_up"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginHorizontal="32dp"
-        android:layout_marginBottom="64dp"/>
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edit_text_name_signup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="textPersonName|textCapWords"
+                tools:targetApi="26" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layout_dob_signup"
+            style="@style/Widget.App.TextInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:hint="@string/birth_date"
+            app:placeholderText="@string/birth_date_hint"
+            app:errorIconDrawable="@null">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edit_text_dob_signup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="date"
+                tools:targetApi="26" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="24dp" />
+
+        <TextView
+            android:id="@+id/text_signup_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"
+            android:text="@string/hint_sign_up"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/button_confirm_signup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="60dp"
+            android:text="@string/confirm_sign_up" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

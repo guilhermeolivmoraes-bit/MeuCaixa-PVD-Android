@@ -4,10 +4,10 @@
     <string name="welcome">Bem-vindo(a)</string>
     <string name="sign_up">Inscrever-se</string>
     <string name="log_in">Entrar</string>
-    <string name="login_title">Login</string>
+    <string name="login_title">Entrar no Meu Caixa</string>
     <string name="full_name">Nome Completo</string>
     <string name="birth_date">Data de Nascimento</string>
-    <string name="sign_up_prompt">INSCREVA-SE</string>
+    <string name="sign_up_prompt">Inscreva-se</string>
     <string name="switch_user">Entrar com outro usuário</string>
     <string name="confirm_sign_up">Confirmar Inscrição</string>
     <string name="register_sale">Registrar Venda</string>
@@ -62,4 +62,12 @@
     <string name="cd_increase_quantity">Aumentar quantidade de %1$s</string>
     <string name="cd_remove_ingredient">Remover %1$s da receita</string>
     <string name="cancel">Cancelar</string>
+
+    <!-- Login e cadastro -->
+    <string name="no_account">Não tem conta?</string>
+    <string name="greeting">Olá, %1$s</string>
+    <string name="invalid_birth_date">Informe a data no formato dd/mm/aaaa</string>
+    <string name="birth_date_hint">dd/mm/aaaa</string>
+    <string name="hint_sign_up">Informe o nome completo e a data de nascimento para continuar.</string>
+    <string name="user_registered">Usuário cadastrado!</string>
 </resources>

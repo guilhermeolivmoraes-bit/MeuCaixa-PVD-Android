@@ -13,13 +13,16 @@ import com.oliveira.meucaixa.model.repository.SaleRepository
 import com.oliveira.meucaixa.model.repository.UserRepository
 import com.oliveira.meucaixa.model.util.SalesSummary
 import com.oliveira.meucaixa.model.util.TimePeriod
+import com.oliveira.meucaixa.viewmodel.auth.AuthEvent
 import com.oliveira.meucaixa.viewmodel.auth.AuthViewModel
+import com.oliveira.meucaixa.viewmodel.auth.LoginMode
 import com.oliveira.meucaixa.viewmodel.common.UiState
 import com.oliveira.meucaixa.viewmodel.dashboard.DashboardViewModel
 import com.oliveira.meucaixa.viewmodel.sales.PeriodReport
 import com.oliveira.meucaixa.viewmodel.sales.ReportsData
 import com.oliveira.meucaixa.viewmodel.sales.ReportsViewModel
 import java.math.BigDecimal
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -28,6 +31,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
+import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
 
 class ReportsAndAuthViewModelsTest : ViewModelTestBase() {
@@ -47,6 +51,10 @@ class ReportsAndAuthViewModelsTest : ViewModelTestBase() {
 
     private fun dashboard(sales: Flow<List<Sale>>) =
         DashboardViewModel(application, USER, SaleRepository(saleDaoWith(sales)))
+
+    init {
+        `when`(userDao.getLastUser()).thenReturn(flowOf(null))
+    }
 
     private fun auth() = AuthViewModel(application, session, UserRepository(userDao))
 
@@ -91,31 +99,102 @@ class ReportsAndAuthViewModelsTest : ViewModelTestBase() {
 
     @Test
     fun `login grava a sessao ou informa a falha`() = runTest {
-        `when`(userDao.getLastUser()).thenReturn(flowOf(null))
         `when`(userDao.findUser("Ana", "01/01/2000")).thenReturn(User(id = 7))
-        val certo = mock(AuthViewModel.LoginCallback::class.java)
-        val errado = mock(AuthViewModel.LoginCallback::class.java)
         val viewModel = auth()
+        val eventos = collectEvents(viewModel.events)
 
-        viewModel.login("Ana", "01/01/2000", certo)
-        viewModel.login("Ana", "02/02/2002", errado)
+        viewModel.login("Ana", "02/02/2002")
+        viewModel.login("Ana", "01/01/2000")
 
-        verify(certo).onSuccess()
-        verify(errado).onFailure()
+        assertEquals(
+            listOf(AuthEvent.Failure("Usuário ou data de nascimento inválidos"), AuthEvent.LoggedIn), eventos
+        )
         verify(session).saveLoggedInUserId(7)
-        assertEquals(UiState.Empty, collectStates(viewModel.lastUserName).last())
     }
 
     @Test
     fun `cadastro grava a sessao e avisa a tela`() = runTest {
+        val viewModel = auth()
+        val eventos = collectEvents(viewModel.events)
+
+        viewModel.signUp("Ana", "01/01/2000")
+
+        assertEquals(listOf<AuthEvent>(AuthEvent.SignedUp("Ana")), eventos)
+        verify(session).saveLoggedInUserId(1)
+    }
+
+    @Test
+    fun `falha do banco no login e no cadastro vira aviso e libera o botao`() = runTest {
+        `when`(userDao.findUser("Ana", "01/01/2000")).thenThrow(RuntimeException("SQLITE_IOERR"))
+        val login = auth()
+        val cadastro = AuthViewModel(application, session, UserRepository(failingInsert()))
+        val eventos = collectEvents(login.events)
+        val eventosCadastro = collectEvents(cadastro.events)
+
+        login.login("Ana", "01/01/2000")
+        cadastro.signUp("Ana", "01/01/2000")
+
+        assertEquals(listOf<AuthEvent>(AuthEvent.Failure("Não foi possível entrar. Tente novamente.")), eventos)
+        assertEquals(
+            listOf<AuthEvent>(AuthEvent.Failure("Não foi possível concluir o cadastro. Tente novamente.")),
+            eventosCadastro
+        )
+        assertEquals(false, login.isSubmitting.value || cadastro.isSubmitting.value)
+        verifyNoInteractions(session)
+    }
+
+    private fun failingInsert() = object : UserDao {
+        override suspend fun insert(user: User): Long = throw IllegalStateException("disco cheio")
+        override suspend fun findUser(fullName: String?, birthDate: String?): User? = null
+        override fun getLastUser(): Flow<User?> = flowOf(null)
+    }
+
+    @Test
+    fun `toque repetido no cadastro cria um unico usuario`() = runTest {
+        val liberar = CompletableDeferred<Unit>()
+        var gravados = 0
+        val dao = object : UserDao by failingInsert() {
+            override suspend fun insert(user: User): Long {
+                liberar.await()
+                return (++gravados).toLong()
+            }
+        }
+        val viewModel = AuthViewModel(application, session, UserRepository(dao))
+
+        viewModel.signUp("Ana", "01/01/2000")
+        assertEquals(true, viewModel.isSubmitting.value)
+        viewModel.signUp("Ana", "01/01/2000")
+        liberar.complete(Unit)
+
+        assertEquals(1, gravados)
+    }
+
+    @Test
+    fun `login sauda o ultimo usuario ate a pessoa trocar`() = runTest {
         `when`(userDao.getLastUser()).thenReturn(flowOf(User(fullName = "Ana")))
         val viewModel = auth()
-        var avisado = false
+        val modos = collectStates(viewModel.loginMode)
 
-        viewModel.signUp("Ana", "01/01/2000") { avisado = true }
+        viewModel.switchUser()
 
-        assertEquals(true, avisado)
-        verify(session).saveLoggedInUserId(1)
-        assertEquals(UiState.Success("Ana"), collectStates(viewModel.lastUserName).last())
+        assertEquals(
+            listOf(
+                UiState.Loading, UiState.Success(LoginMode.KnownUser("Ana")),
+                UiState.Success(LoginMode.FullForm(showSignUpPrompt = false))
+            ),
+            modos
+        )
+    }
+
+    @Test
+    fun `sem usuario oferece cadastro e falha de leitura vira erro`() = runTest {
+        `when`(userDao.getLastUser()).thenReturn(flowOf(null))
+        assertEquals(
+            UiState.Success(LoginMode.FullForm(showSignUpPrompt = true)), collectStates(auth().loginMode).last()
+        )
+        `when`(userDao.getLastUser()).thenReturn(flow { throw IllegalStateException() })
+        assertEquals(
+            UiState.Error("Não foi possível carregar o último usuário."), collectStates(auth().loginMode).last()
+        )
     }
 }

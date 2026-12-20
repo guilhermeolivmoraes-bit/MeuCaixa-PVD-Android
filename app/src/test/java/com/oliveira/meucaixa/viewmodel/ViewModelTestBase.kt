@@ -17,6 +17,7 @@ import com.oliveira.meucaixa.model.service.ProductService
 import com.oliveira.meucaixa.model.service.SaleService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -59,7 +60,9 @@ abstract class ViewModelTestBase {
         mockingDetails(mock).invocations.filter { it.method.name == method }
 
     /** Registra os estados enquanto o teste roda, como uma tela observando. */
-    protected fun <T> TestScope.collectStates(flow: StateFlow<T>): List<T> {
+    protected fun <T> TestScope.collectStates(flow: StateFlow<T>): List<T> = collectEvents(flow)
+
+    protected fun <T> TestScope.collectEvents(flow: Flow<T>): List<T> {
         val states = mutableListOf<T>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { flow.collect(states::add) }
         return states
