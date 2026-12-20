@@ -6,6 +6,7 @@ private val EMPTY_DATABASE = mapOf(
     "insert" to 1L,
     "insertSale" to 1L,
     "hasSales" to false,
+    "isUsedInRecipe" to false,
     "findIngredientsForProduct" to emptyList<Any>()
 )
 

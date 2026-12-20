@@ -98,4 +98,27 @@
     <string name="delete_product_message">Tem certeza que deseja excluir o produto \'%1$s\'?\n\nA receita dele também será apagada. Esta ação não pode ser desfeita.</string>
     <string name="delete_ingredient">Excluir Insumo</string>
     <string name="delete_ingredient_message">Tem certeza que deseja excluir o insumo \'%1$s\'?\n\nEle também será retirado das receitas que o utilizam. Esta ação não pode ser desfeita.</string>
+
+    <!-- Formulários -->
+    <string name="discard_draft">Descartar rascunho?</string>
+    <string name="discard_draft_message">Você tem alterações não salvas. Se você sair agora, os dados preenchidos serão perdidos.</string>
+    <string name="leave">Sair</string>
+    <string name="keep_editing">Continuar Editando</string>
+
+    <!-- Insumo -->
+    <string name="edit_ingredient">Editar Insumo</string>
+    <string name="measure_unit">Unidade de medida</string>
+    <string name="unit_un" translatable="false">un</string>
+    <string name="unit_g" translatable="false">g</string>
+    <string name="unit_kg" translatable="false">kg</string>
+    <string name="unit_ml" translatable="false">ml</string>
+    <string name="unit_l" translatable="false">L</string>
+    <string name="unit_un_name">Unidade</string>
+    <string name="unit_g_name">Grama</string>
+    <string name="unit_kg_name">Quilograma</string>
+    <string name="unit_ml_name">Mililitro</string>
+    <string name="unit_l_name">Litro</string>
+    <string name="unit_locked">Remova o insumo das receitas para mudar a unidade</string>
+    <string name="package_quantity">Quantidade na Embalagem (%1$s)</string>
+    <string name="current_stock">Estoque Atual (%1$s)</string>
 </resources>

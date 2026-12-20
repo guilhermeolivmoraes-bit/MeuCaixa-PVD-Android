@@ -25,4 +25,7 @@ interface IngredientDao {
 
     @Query("SELECT * FROM ingredients WHERE id = :id")
     suspend fun getIngredientById(id: Long): Ingredient?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM product_ingredients WHERE ingredient_id = :ingredientId)")
+    suspend fun isUsedInRecipe(ingredientId: Long): Boolean
 }

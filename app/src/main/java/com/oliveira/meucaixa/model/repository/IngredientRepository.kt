@@ -15,6 +15,8 @@ class IngredientRepository(private val ingredientDao: IngredientDao) {
     suspend fun getIngredientById(id: Long): Ingredient? =
         ingredientDao.getIngredientById(id)
 
+    suspend fun isUsedInRecipe(id: Long): Boolean = ingredientDao.isUsedInRecipe(id)
+
     suspend fun insert(ingredient: Ingredient): Long =
         withContext(NonCancellable) { ingredientDao.insert(ingredient) }
 

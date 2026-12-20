@@ -48,4 +48,8 @@ fun QuantityStyle.format(quantity: Double): String {
     return text.replace('.', ',')
 }
 
+/** Para comparar formulários: "1.234,500" e "1234,5" têm o mesmo conteúdo; texto inválido vale como está. */
+fun QuantityStyle.contentOf(text: String): Any =
+    if (text.isBlank()) BigDecimal.ZERO else parse(text)?.stripTrailingZeros() ?: text
+
 fun MeasureUnit.format(quantity: Double): String = quantityStyle.format(quantity)

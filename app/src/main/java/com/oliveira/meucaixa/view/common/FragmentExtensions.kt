@@ -1,11 +1,13 @@
 package com.oliveira.meucaixa.view.common
 
 import android.view.View
+import androidx.activity.addCallback
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.oliveira.meucaixa.R
@@ -38,4 +40,23 @@ internal fun Fragment.confirmDeletion(
         .setPositiveButton(confirmLabel) { _, _ -> onConfirm() }
         .setNegativeButton(R.string.cancel, null)
         .show()
+}
+
+/** Fecha o formulário; se houver alterações não salvas, pede confirmação antes (RNF02). */
+internal fun Fragment.leaveForm(hasUnsavedChanges: Boolean) {
+    if (!hasUnsavedChanges) {
+        findNavController().popBackStack()
+        return
+    }
+    MaterialAlertDialogBuilder(requireContext())
+        .setTitle(R.string.discard_draft)
+        .setMessage(R.string.discard_draft_message)
+        .setPositiveButton(R.string.leave) { _, _ -> findNavController().popBackStack() }
+        .setNegativeButton(R.string.keep_editing, null)
+        .show()
+}
+
+/** Aplica [action] ao botão voltar do sistema enquanto a tela existir. */
+internal fun Fragment.onBackPressed(action: () -> Unit) {
+    requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { action() }
 }

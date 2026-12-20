@@ -1,12 +1,14 @@
 package com.oliveira.meucaixa.viewmodel
 
 import com.oliveira.meucaixa.model.entity.Ingredient
+import com.oliveira.meucaixa.model.entity.MeasureUnit
 import com.oliveira.meucaixa.model.entity.Product
 import com.oliveira.meucaixa.model.entity.ProductIngredient
 import com.oliveira.meucaixa.viewmodel.common.OperationResult
 import com.oliveira.meucaixa.viewmodel.common.UiState
 import com.oliveira.meucaixa.viewmodel.products.AddEditIngredientViewModel
 import com.oliveira.meucaixa.viewmodel.products.AddEditProductViewModel
+import com.oliveira.meucaixa.viewmodel.products.IngredientForm
 import com.oliveira.meucaixa.viewmodel.products.ProductListViewModel
 import java.math.BigDecimal
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mockito.ArgumentMatchers
 import org.mockito.Mockito.`when`
 
 class ProductViewModelsTest : ViewModelTestBase() {
@@ -132,12 +135,20 @@ class ProductViewModelsTest : ViewModelTestBase() {
 
     private fun salvo(method: String) = callsTo(ingredientDao, method).last().getArgument<Ingredient>(0)
 
-    @Test
-    fun `insumo novo interpreta as mascaras e grava kg`() = runTest {
-        val viewModel = ingredientViewModel()
-        val sucesso = viewModel.saveSuccessEvent.observed()
+    private val polvilho = IngredientForm("Polvilho", "12,00", "1,000", "2,500", MeasureUnit.KILOGRAM)
 
-        viewModel.saveIngredient(null, "Polvilho", "12,00", "1,000", "2,500")
+    private suspend fun cadastrar(insumo: Ingredient, emReceita: Boolean = false) {
+        `when`(ingredientDao.getIngredientById(insumo.id)).thenReturn(insumo)
+        `when`(ingredientDao.isUsedInRecipe(insumo.id)).thenReturn(emReceita)
+    }
+
+    @Test
+    fun `insumo novo interpreta as mascaras e comeca em kg`() = runTest {
+        val viewModel = ingredientViewModel()
+        val resultados = collectEvents(viewModel.results)
+        assertEquals(MeasureUnit.KILOGRAM, viewModel.unit.value)
+
+        viewModel.save(polvilho)
 
         val insumo = salvo("insert")
         assertEquals(BigDecimal("12.00"), insumo.packagePrice)
@@ -145,47 +156,119 @@ class ProductViewModelsTest : ViewModelTestBase() {
         assertEquals(2.5, insumo.currentStock, 0.0)
         assertEquals("kg", insumo.unitOfMeasure)
         assertEquals(USER, insumo.userId)
-        assertEquals(listOf(true), sucesso)
+        assertEquals(listOf<OperationResult>(OperationResult.Success("Insumo salvo com sucesso!")), resultados)
     }
 
     @Test
-    fun `edicao troca a unidade legada e preserva a valida`() = runTest {
-        val viewModel = ingredientViewModel()
+    fun `cada unidade e gravada com o valor digitado`() = runTest {
+        mapOf(
+            MeasureUnit.UNIT to 30.0, MeasureUnit.GRAM to 30.0, MeasureUnit.MILLILITER to 30.0,
+            MeasureUnit.KILOGRAM to 0.03, MeasureUnit.LITER to 0.03
+        ).forEach { (unidade, esperado) ->
+            ingredientViewModel().save(IngredientForm("X", "1,00", "30", "", unidade))
+            assertEquals(unidade.symbol, salvo("insert").unitOfMeasure)
+            assertEquals(esperado, salvo("insert").packageQuantity, 0.0)
+            assertEquals(0.0, salvo("insert").currentStock, 0.0)
+        }
+    }
 
-        viewModel.saveIngredient(Ingredient(id = 3, unitOfMeasure = "Kg/g"), "Farinha", "6,00", "1,000", "")
+    @Test
+    fun `unidade legada abre e e regravada como kg mesmo em receita`() = runTest {
+        cadastrar(Ingredient(id = 3, name = "Farinha", packageQuantity = 1.0, unitOfMeasure = "Kg/g"), emReceita = true)
+        val viewModel = ingredientViewModel()
+        viewModel.load(3)
+
+        val form = (viewModel.uiState.value as UiState.Success).data
+        assertEquals(MeasureUnit.KILOGRAM, form.unit)
+        assertEquals("1,000", form.packageQuantity)
+        viewModel.save(form.copy(price = "6,00"))
+
         assertEquals("kg", salvo("update").unitOfMeasure)
         assertEquals(3L, salvo("update").id)
-
-        viewModel.saveIngredient(oleo, "Óleo", "7,20", "900,000", "")
-        assertEquals("ml", salvo("update").unitOfMeasure)
     }
 
     @Test
-    fun `nome vazio e falha ao gravar chegam como erro e nunca como sucesso`() = runTest {
+    fun `unidade fica bloqueada com o insumo em receita`() = runTest {
+        cadastrar(oleo, emReceita = true)
         val viewModel = ingredientViewModel()
-        val sucesso = viewModel.saveSuccessEvent.observed()
-        val erros = viewModel.saveErrorEvent.observed()
-        `when`(ingredientDao.delete(oleo)).thenThrow(RuntimeException())
+        val resultados = collectEvents(viewModel.results)
+        viewModel.load(9)
 
-        viewModel.saveIngredient(null, "", "1,00", "1,000", "")
-        viewModel.deleteIngredient(oleo)
+        assertTrue(viewModel.isUnitLocked.value)
+        assertFalse(viewModel.selectUnit(MeasureUnit.LITER))
+        assertEquals(MeasureUnit.MILLILITER, viewModel.unit.value)
 
+        // Mesmo que a tela deixasse passar, o Service recusa e a tela pode tentar de novo.
+        viewModel.save(IngredientForm("Óleo", "7,20", "0,900", "", MeasureUnit.LITER))
         assertEquals(
-            listOf("O nome do insumo não pode ser vazio.", "Erro ao deletar do banco de dados."), erros
+            listOf<OperationResult>(OperationResult.Error("Remova o insumo das receitas para mudar a unidade")),
+            resultados
         )
-        assertTrue(sucesso.isEmpty())
+        assertTrue(callsTo(ingredientDao, "update").isEmpty())
+        assertFalse(viewModel.isSubmitting.value)
     }
 
     @Test
-    fun `carrega o insumo para edicao`() = runTest {
-        `when`(ingredientDao.getIngredientById(9)).thenReturn(oleo)
+    fun `fora de receitas a unidade pode mudar`() = runTest {
+        cadastrar(oleo)
         val viewModel = ingredientViewModel()
-        val naTela = viewModel.ingredient.observed()
-        assertEquals(UiState.Empty, viewModel.uiState.value)
+        viewModel.load(9)
 
-        viewModel.fetchIngredient(9)
+        assertTrue(viewModel.selectUnit(MeasureUnit.LITER))
+        assertFalse("Repetir a escolha não limpa os campos", viewModel.selectUnit(MeasureUnit.LITER))
+        viewModel.save(IngredientForm("Óleo", "7,20", "0,900", "", MeasureUnit.LITER))
 
-        assertEquals(UiState.Success(oleo), viewModel.uiState.value)
-        assertEquals(listOf(oleo), naTela)
+        assertEquals("L", salvo("update").unitOfMeasure)
+        assertEquals(0.9, salvo("update").packageQuantity, 0.0)
     }
+
+    @Test
+    fun `formulario incompleto ou invalido nao e gravado`() = runTest {
+        val invalidos = listOf(
+            polvilho.copy(name = " "), polvilho.copy(price = "0,00"), polvilho.copy(packageQuantity = "0,000"),
+            polvilho.copy(packageQuantity = ""), polvilho.copy(packageQuantity = "1,5", unit = MeasureUnit.UNIT),
+            polvilho.copy(packageQuantity = "900", stock = "1,2,3", unit = MeasureUnit.GRAM)
+        )
+        invalidos.forEach {
+            assertFalse(it.toString(), it.isValid)
+            ingredientViewModel().save(it)
+        }
+        assertTrue(callsTo(ingredientDao, "insert").isEmpty())
+    }
+
+    @Test
+    fun `so pede confirmacao para sair se algo mudou`() = runTest {
+        cadastrar(oleo)
+        val viewModel = ingredientViewModel()
+        assertFalse(viewModel.hasUnsavedChanges(IngredientForm()))
+        viewModel.load(9)
+
+        val form = (viewModel.uiState.value as UiState.Success).data
+        assertFalse(viewModel.hasUnsavedChanges(form))
+        assertFalse("Separador de milhar não é alteração", viewModel.hasUnsavedChanges(form.copy(price = "0.007,20")))
+        assertTrue(viewModel.hasUnsavedChanges(form.copy(stock = "1")))
+    }
+
+    @Test
+    fun `unidade escolhida sobrevive a recriacao do app`() = runTest {
+        cadastrar(oleo)
+        val viewModel = ingredientViewModel()
+        viewModel.load(9, restoredUnit = MeasureUnit.GRAM)
+        assertEquals(MeasureUnit.GRAM, viewModel.unit.value)
+    }
+
+    @Test
+    fun `falha ao carregar ou excluir chega como erro`() = runTest {
+        val viewModel = ingredientViewModel()
+        val resultados = collectEvents(viewModel.results)
+        `when`(ingredientDao.delete(anyIngredient())).thenThrow(RuntimeException())
+
+        viewModel.load(404)
+        viewModel.delete()
+
+        assertEquals(UiState.Error("Não foi possível carregar o insumo."), viewModel.uiState.value)
+        assertEquals(listOf<OperationResult>(OperationResult.Error("Erro ao excluir o insumo.")), resultados)
+    }
+
+    private fun anyIngredient(): Ingredient = ArgumentMatchers.any(Ingredient::class.java) ?: Ingredient()
 }
