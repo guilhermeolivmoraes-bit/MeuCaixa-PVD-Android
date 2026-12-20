@@ -11,8 +11,8 @@
     app:cardBackgroundColor="?attr/colorSurface"
     app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/separatorColor"
-    app:strokeWidth="0.5dp">
+    app:strokeColor="?attr/colorOutline"
+    app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -61,7 +61,7 @@
                     android:layout_height="16dp"
                     android:src="@drawable/ic_warning"
                     android:visibility="gone"
-                    app:tint="@color/red_pastel"
+                    app:tint="?attr/colorError"
                     tools:visibility="visible"
                     android:layout_marginEnd="4dp"/>
                 
@@ -87,7 +87,7 @@
             app:layout_constraintBottom_toBottomOf="parent">
 
             <ImageButton
-        android:contentDescription="@string/app_name"
+        android:contentDescription="@string/cd_edit"
                 android:id="@+id/btn_edit"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
@@ -95,19 +95,17 @@
                 android:src="@drawable/ic_edit"
                 android:background="@drawable/rounded_icon_background"
                 android:backgroundTint="?attr/colorPrimary"
-                android:alpha="0.8"
                 android:padding="8dp"
                 app:tint="?attr/colorOnPrimary" />
 
             <ImageButton
-        android:contentDescription="@string/app_name"
+        android:contentDescription="@string/cd_delete"
                 android:id="@+id/btn_delete"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:src="@drawable/ic_delete"
                 android:background="@drawable/rounded_icon_background"
-                android:backgroundTint="@color/red_pastel"
-                android:alpha="0.8"
+                android:backgroundTint="?attr/colorError"
                 android:padding="8dp"
                 app:tint="@color/white" />
         </LinearLayout>

@@ -28,7 +28,7 @@
                 android:id="@+id/text_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Estoque"
+                android:text="@string/stock"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="34sp"
                 android:textStyle="bold" />
@@ -51,7 +51,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="?attr/separatorColor" />
+            android:background="?attr/colorOutline" />
 
         <!-- ViewPager2 substitui a RecyclerView direta -->
         <androidx.viewpager2.widget.ViewPager2
@@ -72,7 +72,7 @@
 
     <!-- Botão de Adicionar (FAB) -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:contentDescription="Adicionar"
+        android:contentDescription="@string/add"
         android:id="@+id/fab_add_product"
         style="@style/MyFloatingActionButton"
         android:layout_width="wrap_content"

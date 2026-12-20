@@ -18,7 +18,7 @@
             android:id="@+id/search_result_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Nome do Produto"
+            android:text="@string/product_name"
             android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Estoque: 0"
-            android:textColor="@color/gray_600"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="14sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/search_result_name" />

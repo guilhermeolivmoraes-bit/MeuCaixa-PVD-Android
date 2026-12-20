@@ -28,6 +28,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildFeatures {
+        viewBinding = true
+    }
+
     testOptions {
         // SaleService usa android.util.Log, que não existe em testes locais.
         unitTests.isReturnDefaultValues = true
@@ -40,6 +44,7 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.activity:activity:1.9.0")
     implementation("androidx.gridlayout:gridlayout:1.0.0")
+    implementation(libs.fragment.ktx)
     implementation("androidx.navigation:navigation-fragment:2.7.7")
     implementation("androidx.navigation:navigation-ui:2.7.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.7.0")

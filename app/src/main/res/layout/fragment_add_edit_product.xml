@@ -9,7 +9,7 @@
 
     <!-- Cabeçalho -->
     <ImageButton
-        android:contentDescription="@string/app_name"
+        android:contentDescription="@string/cd_back"
         android:id="@+id/button_back"
         android:layout_width="48dp"
         android:layout_height="48dp"
@@ -26,7 +26,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:text="Cadastrar Produto"
+        android:text="@string/add_product"
         android:textColor="?attr/colorOnSurface"
         android:textSize="30sp"
         android:textStyle="bold"
@@ -55,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="24dp"
                 android:layout_marginTop="16dp"
-                android:text="Nome do Produto"
+                android:text="@string/product_name"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="18sp"
                 app:layout_constraintStart_toStartOf="parent"
@@ -75,8 +75,8 @@
                     android:id="@+id/edit_text_product_name"
                     android:layout_width="match_parent"
                     android:layout_height="60dp"
-                    android:background="?attr/editTextBackground"
-                    android:hint="Ex: Maçã Gala"
+                    android:background="@drawable/edit_text_background"
+                    android:hint="@string/product_name_example"
                     android:inputType="textCapSentences"
                     android:paddingHorizontal="20dp"
                     android:textColor="@color/edit_text_text_selector" />
@@ -88,7 +88,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="24dp"
                 android:layout_marginTop="24dp"
-                android:text="Preço (R$)"
+                android:text="@string/price"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="18sp"
                 app:layout_constraintStart_toStartOf="parent"
@@ -108,8 +108,8 @@
                     android:id="@+id/edit_text_product_price"
                     android:layout_width="match_parent"
                     android:layout_height="60dp"
-                    android:background="?attr/editTextBackground"
-                    android:hint="0,00"
+                    android:background="@drawable/edit_text_background"
+                    android:hint="@string/money_example"
                     android:inputType="numberDecimal"
                     android:paddingHorizontal="20dp"
                     android:textColor="@color/edit_text_text_selector" />
@@ -121,7 +121,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="24dp"
                 android:layout_marginTop="24dp"
-                android:text="Estoque"
+                android:text="@string/stock"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="18sp"
                 app:layout_constraintStart_toStartOf="parent"
@@ -142,7 +142,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Unidade (Un)"
+                    android:text="@string/unit_each"
                     android:textColor="?attr/colorOnSurface" />
 
                 <RadioButton
@@ -150,7 +150,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="Peso (Kg/g)"
+                    android:text="@string/unit_weight"
                     android:textColor="?attr/colorOnSurface" />
             </RadioGroup>
 
@@ -168,7 +168,7 @@
                     android:id="@+id/edit_text_product_stock"
                     android:layout_width="match_parent"
                     android:layout_height="60dp"
-                    android:background="?attr/editTextBackground"
+                    android:background="@drawable/edit_text_background"
                     android:hint="0"
                     android:inputType="number"
                     android:paddingHorizontal="20dp"
@@ -182,8 +182,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="24dp"
                 android:layout_marginTop="24dp"
-                app:tooltipText="Ative se este produto for fabricado utilizando insumos cadastrados."
-                android:text="Produção Própria"
+                app:tooltipText="@string/own_production_help"
+                android:text="@string/own_production"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="18sp"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -196,7 +196,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="24dp"
                 android:layout_marginTop="16dp"
-                android:textColorHint="@color/gray_600"
+                android:textColorHint="?attr/colorOnSurfaceVariant"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/switch_own_production">
@@ -205,9 +205,9 @@
                     android:id="@+id/edit_text_cost_price"
                     android:layout_width="match_parent"
                     android:layout_height="60dp"
-                    android:background="?attr/editTextBackground"
-                    android:hint="Custo de Aquisição (R$)"
-                    app:tooltipText="Custo de compra dos fornecedores. Será usado no cálculo do lucro caso não seja de produção própria."
+                    android:background="@drawable/edit_text_background"
+                    android:hint="@string/cost_price"
+                    app:tooltipText="@string/cost_price_help"
                     android:inputType="numberDecimal"
                     android:paddingHorizontal="20dp"
                     android:textColor="@color/edit_text_text_selector" />
@@ -220,7 +220,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="24dp"
                 android:layout_marginTop="8dp"
-                android:text="Gerenciar Insumos da Receita"
+                android:text="@string/manage_recipe"
                 android:textColor="?attr/colorPrimary"
                 android:textSize="16sp"
                 android:visibility="gone"
@@ -254,7 +254,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Preencha os campos obrigatórios para salvar."
+            android:text="@string/hint_fill_required_fields"
             android:textColor="?attr/colorError"
             android:textSize="14sp"
             android:visibility="gone" />
@@ -263,7 +263,7 @@
             android:id="@+id/button_save"
             android:layout_width="match_parent"
             android:layout_height="65dp"
-            android:text="Salvar"
+            android:text="@string/save"
             app:cornerRadius="16dp"
             app:icon="@drawable/ic_save"
             app:iconGravity="textStart" />
@@ -274,13 +274,13 @@
             android:layout_width="match_parent"
             android:layout_height="65dp"
             android:layout_marginTop="8dp"
-            android:text="Excluir"
-            android:textColor="@color/red_500"
+            android:text="@string/delete"
+            android:textColor="?attr/colorError"
             app:cornerRadius="16dp"
             app:icon="@drawable/ic_delete"
             app:iconGravity="textStart"
-            app:iconTint="@color/red_500"
-            app:strokeColor="@color/red_500"
+            app:iconTint="?attr/colorError"
+            app:strokeColor="?attr/colorError"
             app:strokeWidth="2dp" />
     </LinearLayout>
 

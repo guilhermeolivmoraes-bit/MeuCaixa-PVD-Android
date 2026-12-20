@@ -42,10 +42,14 @@ Refatorar o aplicativo Android nativo de Ponto de Venda (PDV) **Meu Caixa** (atu
 - **RF01 — Cadastro de usuário:** cadastrar usuário com nome completo e data de nascimento (`SignUpFragment`, `AuthViewModel`, `UserDao`).
 - **RF02 — Autenticação e sessão local:** autenticar usuário e manter sessão ativa no dispositivo com opção de trocar usuário (`LoginFragment`, `SessionManager`).
 - **RF03 — Cadastro de produto:** cadastrar produto com nome, preço (`BigDecimal`), tipo de unidade (`Unidade (Un)` ou `Peso (Kg/g)`) e estoque (`AddEditProductFragment`, `ProductService`, `ProductDao`).
+  - **Produto com estoque zerado (decisão da Etapa 5):** continua na lista de produtos, com o rótulo "Sem estoque", para permitir a reposição. A busca de Nova Venda mostra apenas produtos com estoque. O schema v12 não muda.
+  - **Efeito colateral aceito:** antes da Etapa 4, "Excluir" na tela de edição apenas zerava o estoque. Esses produtos antigos voltam a aparecer na lista como "Sem estoque" e podem ser excluídos de fato, se nunca foram vendidos.
 - **RF04 — Origem e custo do produto:** distinguir produto de revenda (com custo de aquisição) e produto de produção própria (`AddEditProductFragment`, `Product`).
 - **RF05 — Edição e exclusão de produto:** editar produto preservando campos não alterados e excluir mediante confirmação explícita alertando sobre efeito em cascata (`AddEditProductFragment`, `ProductAdapter`, `ProductDao`).
 - **RF06 — Cadastro de insumo:** cadastrar insumo com nome, preço da embalagem (`BigDecimal`), quantidade na embalagem, unidade de medida e estoque atual (`AddEditIngredientFragment`, `IngredientService`, `IngredientDao`).
   - **Unidades suportadas:** `un` (ex.: ovo avulso ou cartela com 12/20/30 unidades), peso (`kg` / `g`) e volume (`L` / `ml`, ex.: óleo, leite, essência). A unidade é gravada na coluna existente `ingredients.unitOfMeasure`, sem alterar o schema v12.
+  - **Valor legado:** `"Kg/g"`, vazio ou desconhecido é lido como `kg` e regravado como `kg` ao salvar.
+  - **Troca de unidade:** bloqueada se o insumo estiver em alguma receita, com a mensagem "Remova o insumo das receitas para mudar a unidade". Fora de receitas, a troca é livre e limpa a quantidade da embalagem e o estoque, pois não há conversão.
 - **RF07 — Edição e exclusão de insumo:** editar e excluir insumo cadastrado mediante confirmação explícita (`AddEditIngredientFragment`, `IngredientAdapter`).
 - **RF08 — Composição de receita:** associar insumos e quantidades utilizadas a um produto de produção própria sem abandonar o formulário (`RecipeIngredientsBottomSheet`, `ProductIngredientDao`).
   - **Consistência de unidade:** a quantidade utilizada na receita e a baixa de estoque usam a mesma unidade cadastrada no insumo, sem conversão cruzada oculta nesta fase.
@@ -62,6 +66,10 @@ Refatorar o aplicativo Android nativo de Ponto de Venda (PDV) **Meu Caixa** (atu
 - **RF14 — Apuração de lucro líquido:** consultar lucro líquido do dia e do mês com base nos snapshots de preço e custo salvos em `sale_items` / `sales` (`ReportsViewModel`, `ReportsDao`).
 - **RF15 — Tema claro e escuro automático:** alternar automaticamente entre tema claro e escuro via `themes.xml` e `values-night/themes.xml` com tokens semânticos.
 - **RF16 — Backup local offline:** exportar cópia de segurança do arquivo SQLite localmente no dispositivo sem depender de internet.
+  - **Destino:** acesso na tela Início, usando a tela "Salvar como" do Android (Storage Access Framework), sem permissão adicional.
+  - **Formato:** um único arquivo `.sqlite`, com o WAL consolidado. O app só confirma o sucesso depois de verificar a integridade da cópia e reler o arquivo gravado.
+  - **Privacidade:** o arquivo contém nome e data de nascimento dos usuários.
+  - **Fora da Fase 1:** restaurar um backup pelo app.
 
 ### Pendências de Escopo (A confirmar antes de implementar)
 - **P15 (Baixo esforço — opcional na Fase 1):** textos de ajuda contextual explicando "Produção Própria", "Custo de Aquisição" e "Qtd. Utilizada (Kg/g ou Un)".
@@ -85,6 +93,7 @@ Baseados nas 8 diretrizes da monografia (D1–D8), WCAG 2.1 AA, Heurísticas de 
 - **RNF04 — Contraste WCAG 2.1 AA nos dois temas (D4 / P09, P10):**
   - Contraste mínimo de 4.5:1 para texto normal e 3:1 para textos grandes, ícones funcionais e bordas em **ambos** os temas (claro e escuro).
   - Proibido usar cores literais hardcoded em código (ex.: `Color.RED`, `Color.GRAY`); usar exclusivamente tokens semânticos em `colors.xml` e `values-night/colors.xml`.
+  - No tema claro, a cor primária é `#047857` e a de erro é `#B3261E`, para atingir 4.5:1.
 - **RNF05 — Estado desabilitado comunicativo (D5 / P07, P09):**
   - Botões desabilitados devem manter contraste legível (sem apagamento de rótulo) e exibir texto de apoio condicional indicando o que falta preencher.
 - **RNF06 — Acessibilidade semântica e alvos tocáveis (D6 / P08):**

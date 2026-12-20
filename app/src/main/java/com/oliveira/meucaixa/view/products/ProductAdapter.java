@@ -84,7 +84,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
                 stock.setText(stockStr);
 
                 if (product.getStock() <= 5) { 
-                    stock.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.red_pastel_dark));
+                    stock.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.app_error));
                     stockWarningIcon.setVisibility(View.VISIBLE);
                 } else {
                     stock.setTextColor(Color.GRAY);

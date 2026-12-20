@@ -1,26 +1,26 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Tema Base para Modo Escuro (Soft UI WhatsApp Style) -->
+<resources>
+    <!-- Tema Base para Modo Escuro -->
     <style name="Theme.MeuCaixa" parent="Theme.Material3.Dark.NoActionBar">
-        <!-- Cores -->
-        <item name="android:colorBackground">@color/background_dark</item>
-        <item name="colorSurface">@color/card_dark</item>
-        <item name="colorOnSurface">@color/gray_200</item>
+        <!-- Cores: os valores de cada tema ficam em values/colors.xml e values-night/colors.xml -->
+        <item name="android:colorBackground">@color/app_background</item>
+        <item name="colorOnBackground">@color/app_text</item>
+        <item name="colorSurface">@color/app_surface</item>
+        <item name="colorOnSurface">@color/app_text</item>
+        <item name="colorOnSurfaceVariant">@color/app_text_secondary</item>
+        <item name="colorPrimary">@color/app_primary</item>
+        <item name="colorOnPrimary">@color/app_on_primary</item>
+        <item name="colorSecondary">@color/app_primary</item>
+        <item name="colorOnSecondary">@color/app_on_primary</item>
+        <item name="colorSecondaryContainer">@color/app_selected</item>
+        <item name="colorOnSecondaryContainer">@color/app_text</item>
+        <item name="colorError">@color/app_error</item>
+        <item name="colorOnError">@color/app_on_error</item>
+        <item name="colorOutline">@color/app_outline</item>
 
-        <!-- Mantém o verde como primário, mas um pouco mais claro para destacar no fundo escuro -->
-        <item name="colorPrimary">@color/green_primary</item>
-        <item name="colorOnPrimary">@color/background_dark</item>
-        <item name="colorSecondary">@color/green_primary_light</item>
-        <item name="colorOnSecondary">@color/background_dark</item>
-
-        <item name="colorOnSurfaceVariant">@color/gray_400</item>
-        <item name="colorError">@color/red_pastel</item>
-
-        <!-- Atributos Customizados -->
-        <item name="fabIconColor">@color/black</item>
-        <item name="editTextBackground">@drawable/edit_text_background_dark</item>
-        <item name="quantityButtonBackground">@drawable/quantity_button_background_dark</item>
+        <!-- Componentes -->
+        <item name="materialButtonStyle">@style/Widget.App.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.App.Button.Outlined</item>
         <item name="appLogo">@drawable/ic_logo_app_dark</item>
-        <item name="separatorColor">@color/gray_700</item>
 
         <!-- Barra de Status -->
         <item name="android:statusBarColor">?attr/android:colorBackground</item>

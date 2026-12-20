@@ -11,7 +11,7 @@
         android:layout_height="match_parent">
 
         <ImageButton
-        android:contentDescription="@string/app_name"
+        android:contentDescription="@string/cd_back"
             android:id="@+id/button_back"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -29,11 +29,11 @@
             android:layout_height="60dp"
             android:layout_marginEnd="16dp"
             android:layout_marginStart="8dp"
-            android:background="?attr/editTextBackground"
+            android:background="@drawable/edit_text_background"
             android:drawableStart="@drawable/ic_search"
             android:drawablePadding="12dp"
-            android:drawableTint="@color/gray_600"
-            android:hint="Buscar produto..."
+            android:drawableTint="?attr/colorOnSurfaceVariant"
+            android:hint="@string/search_product"
             android:inputType="text"
             android:imeOptions="actionSearch"
             android:paddingHorizontal="20dp"

@@ -12,7 +12,7 @@
         android:id="@+id/text_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Insumos da Receita"
+        android:text="@string/recipe_ingredients"
         android:textColor="?attr/colorOnSurface"
         android:textSize="24sp"
         android:textStyle="bold"
@@ -23,7 +23,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="Aviso: Insumos com quantidade de embalagem zero geram custo R$ 0,00 na receita."
+        android:text="@string/recipe_cost_alert"
         android:textColor="?attr/colorError"
         android:textSize="14sp"
         android:textStyle="bold"
@@ -43,7 +43,7 @@
             android:id="@+id/auto_complete_ingredient"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Selecione um Insumo"
+            android:hint="@string/select_ingredient"
             android:inputType="none" />
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -73,7 +73,7 @@
         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_width="wrap_content"
         android:layout_height="60dp"
-        android:text="Adicionar"
+        android:text="@string/add"
         app:layout_constraintBottom_toBottomOf="@id/layout_quantity"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/layout_quantity" />
@@ -121,7 +121,7 @@
             android:id="@+id/button_confirm_recipe"
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:text="Confirmar Receita"
+            android:text="@string/confirm_recipe"
             android:textSize="16sp"
             app:cornerRadius="12dp" />
     </LinearLayout>
