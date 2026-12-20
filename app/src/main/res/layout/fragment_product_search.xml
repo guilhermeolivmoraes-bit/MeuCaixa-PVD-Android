@@ -34,7 +34,9 @@
             android:drawablePadding="12dp"
             android:drawableTint="?attr/colorOnSurfaceVariant"
             android:hint="@string/search_product"
+            android:importantForAutofill="no"
             android:inputType="text"
+            tools:targetApi="26"
             android:imeOptions="actionSearch"
             android:paddingHorizontal="20dp"
             android:textColor="?attr/colorOnSurface"
@@ -54,6 +56,18 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/edit_text_real_search"
             tools:listitem="@layout/item_search_result" />
+
+        <TextView
+            android:id="@+id/text_search_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="24dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:text="@string/loading"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
+            app:layout_constraintTop_toBottomOf="@+id/edit_text_real_search" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </FrameLayout>

@@ -39,23 +39,20 @@
             app:layout_constraintStart_toEndOf="@+id/button_back"
             app:layout_constraintTop_toTopOf="@+id/button_back" />
 
-        <!-- Barra de Busca (Fake) -->
-        <EditText
-            android:id="@+id/edit_text_search"
+        <!-- Abre a tela de busca -->
+        <Button
+            android:id="@+id/button_search_product"
+            style="@style/Widget.App.Button.Outlined"
             android:layout_width="0dp"
-            android:layout_height="60dp"
+            android:layout_height="wrap_content"
             android:layout_margin="24dp"
-            android:background="@drawable/edit_text_background"
-            android:drawableStart="@drawable/ic_search"
-            android:drawablePadding="12dp"
-            android:drawableTint="?attr/colorOnSurfaceVariant"
-            android:hint="@string/search_product"
-            android:inputType="none"
-            android:focusable="false"
-            android:clickable="true"
-            android:cursorVisible="false"
-            android:paddingHorizontal="20dp"
-            android:textColor="?attr/colorOnSurface"
+            android:gravity="start|center_vertical"
+            android:minHeight="60dp"
+            android:text="@string/search_product"
+            android:textSize="16sp"
+            app:cornerRadius="8dp"
+            app:icon="@drawable/ic_search"
+            app:iconGravity="start"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/button_back" />
@@ -70,7 +67,7 @@
             app:layout_constraintBottom_toTopOf="@+id/footer"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/edit_text_search"
+            app:layout_constraintTop_toBottomOf="@+id/button_search_product"
             android:paddingTop="16dp">
 
             <ImageView
@@ -108,7 +105,7 @@
             android:visibility="gone"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             app:layout_constraintBottom_toTopOf="@+id/footer"
-            app:layout_constraintTop_toBottomOf="@+id/edit_text_search" />
+            app:layout_constraintTop_toBottomOf="@+id/button_search_product" />
 
         <!-- Rodapé -->
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -135,7 +132,9 @@
                 android:id="@+id/text_total_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="R$ 0.00"
+                android:accessibilityLiveRegion="polite"
+                android:fontFeatureSettings="tnum"
+                tools:text="R$ 0,00"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="34sp"
                 android:textStyle="bold"
@@ -173,6 +172,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:contentDescription="@string/saving_sale"
             android:indeterminate="true"
             app:indicatorColor="?attr/colorPrimary" />
     </FrameLayout>

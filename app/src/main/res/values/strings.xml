@@ -139,4 +139,11 @@
     <string name="remove">Remover</string>
     <string name="remove_ingredient">Remover Insumo</string>
     <string name="remove_ingredient_message">Tem certeza que deseja remover \'%1$s\' desta receita?</string>
+
+    <!-- Venda -->
+    <string name="sale_saved">Venda salva com sucesso!</string>
+    <string name="sale_error">Erro na Venda</string>
+    <string name="saving_sale">Registrando a venda…</string>
+    <string name="no_products_found">Nenhum produto com estoque encontrado.</string>
+    <string name="understood">OK</string>
 </resources>

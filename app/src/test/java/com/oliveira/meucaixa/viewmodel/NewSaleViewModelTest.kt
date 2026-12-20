@@ -7,14 +7,12 @@ import com.oliveira.meucaixa.model.repository.TransactionRunner
 import com.oliveira.meucaixa.model.service.SaleService
 import com.oliveira.meucaixa.viewmodel.common.UiState
 import com.oliveira.meucaixa.viewmodel.sales.NewSaleViewModel
-import com.oliveira.meucaixa.viewmodel.sales.NewSaleViewModel.CheckoutState
 import java.math.BigDecimal
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito.`when`
@@ -30,45 +28,38 @@ class NewSaleViewModelTest : ViewModelTestBase() {
         `when`(recipeDao.findIngredientsForProduct(1)).thenReturn(emptyList())
     }
 
+    private fun NewSaleViewModel.incluirPao(vezes: Int) = repeat(vezes) { addProduct(1) }
+
     @Test
-    fun `ponte da mensagem de erro vem preenchida sem observador`() = runTest {
+    fun `erro mostra a regra e some quando a pessoa fecha o aviso`() = runTest {
         cadastrarPao()
         val viewModel = viewModel()
-        assertNull(viewModel.checkoutErrorMessage.value)
-        viewModel.addItemToCart(pao, 5.0)
+        viewModel.incluirPao(3)
+        viewModel.checkout()
+        assertEquals(UiState.Error("Estoque insuficiente para o produto: Pão"), viewModel.checkout.value)
 
-        // Reproduz o NewSaleFragment: lê a mensagem com getValue() dentro do observador de estado.
-        val lidas = mutableListOf<String?>()
-        viewModel.checkoutState.observeForever {
-            if (it == CheckoutState.ERROR) {
-                lidas += viewModel.checkoutErrorMessage.value
-                viewModel.resetCheckoutState()
-            }
-        }
-        viewModel.saveCompleteSale(BigDecimal.TEN, BigDecimal.ZERO)
-
-        assertEquals(listOf<String?>("Estoque insuficiente para o produto: Pão"), lidas)
-        assertNull(viewModel.checkoutErrorMessage.value)
-        assertEquals(CheckoutState.IDLE, viewModel.checkoutState.value)
+        viewModel.resetCheckoutState()
+        assertEquals(UiState.Empty, viewModel.checkout.value)
     }
 
     @Test
     fun `erro preserva o carrinho`() = runTest {
         cadastrarPao()
         val viewModel = viewModel()
-        viewModel.addItemToCart(pao, 5.0)
+        viewModel.incluirPao(5)
 
         viewModel.checkout()
 
         assertTrue(viewModel.checkout.value is UiState.Error)
-        assertEquals(5.0, viewModel.getCartItemsAsList().single().quantity, 0.0)
+        assertEquals(5.0, viewModel.cart.value.items.single().quantity, 0.0)
     }
 
     @Test
     fun `falha tecnica mostra mensagem em portugues`() = runTest {
-        `when`(productDao.findById(1, USER)).thenThrow(RuntimeException("SQLITE_IOERR"))
+        cadastrarPao()
         val viewModel = viewModel()
-        viewModel.addItemToCart(pao, 1.0)
+        viewModel.addProduct(1)
+        `when`(productDao.findById(1, USER)).thenThrow(RuntimeException("SQLITE_IOERR"))
 
         viewModel.checkout()
 
@@ -79,18 +70,18 @@ class NewSaleViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `sucesso limpa o carrinho e ignora o total enviado pela tela`() = runTest {
+    fun `sucesso limpa o carrinho e grava o total exibido`() = runTest {
         cadastrarPao()
         val viewModel = viewModel()
-        val estados = viewModel.checkoutState.observed()
-        viewModel.addItemToCart(pao, 1.0)
-        viewModel.addItemToCart(pao, 1.0)
+        viewModel.incluirPao(2)
+        val totalExibido = viewModel.cart.value.total
 
-        viewModel.saveCompleteSale(BigDecimal("999"), BigDecimal.ZERO)
+        viewModel.checkout()
 
-        assertEquals(CheckoutState.SUCCESS, estados.last())
-        assertTrue(viewModel.getCartItemsAsList().isEmpty())
-        assertEquals(BigDecimal("7.00"), callsTo(saleDao, "insertSale").single().getArgument<Sale>(0).totalPrice)
+        assertEquals(UiState.Success(Unit), viewModel.checkout.value)
+        assertTrue(viewModel.cart.value.items.isEmpty())
+        assertEquals(BigDecimal("7.00"), totalExibido)
+        assertEquals(totalExibido, callsTo(saleDao, "insertSale").single().getArgument<Sale>(0).totalPrice)
     }
 
     @Test
@@ -110,7 +101,7 @@ class NewSaleViewModelTest : ViewModelTestBase() {
                 productDao, ingredientDao, recipeDao
             )
         )
-        viewModel.addItemToCart(pao, 1.0)
+        viewModel.addProduct(1)
 
         viewModel.checkout()
         assertEquals(UiState.Loading, viewModel.checkout.value)
@@ -121,10 +112,43 @@ class NewSaleViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `ponte entrega o produto uma unica vez`() = runTest {
+    fun `carrinho publica cada mudanca com o total`() = runTest {
         cadastrarPao()
-        assertEquals(listOf<Product?>(pao), viewModel().getProductById(1).observed())
-        assertTrue(callsTo(productDao, "getById").isEmpty())
+        val viewModel = viewModel()
+        val totais = collectStates(viewModel.cart)
+
+        viewModel.addProduct(1)
+        viewModel.increaseQuantity(1)
+        viewModel.decreaseQuantity(1)
+        viewModel.decreaseQuantity(1)
+        viewModel.addProduct(1)
+        viewModel.removeFromCart(1)
+
+        assertEquals(
+            listOf("0.00", "3.50", "7.00", "3.50", "0.00", "3.50", "0.00"), totais.map { it.total.toPlainString() }
+        )
+    }
+
+    @Test
+    fun `produto zerado inexistente ou com falha avisa e nao entra no carrinho`() = runTest {
+        `when`(productDao.findById(2, USER)).thenReturn(Product(id = 2, name = "Bolo", stock = 0.0))
+        `when`(productDao.findById(3, USER)).thenThrow(RuntimeException("SQLITE_IOERR"))
+        val viewModel = viewModel()
+        val avisos = collectEvents(viewModel.messages)
+
+        listOf(2L, 3L, 404L).forEach(viewModel::addProduct)
+
+        val falha = "Não foi possível incluir o produto. Tente novamente."
+        assertEquals(listOf("Produto sem estoque: Bolo", falha, falha), avisos)
+        assertTrue(viewModel.cart.value.items.isEmpty())
+    }
+
+    @Test
+    fun `carrinho vazio nao gera venda`() = runTest {
+        val viewModel = viewModel()
+        viewModel.checkout()
+        assertEquals(UiState.Empty, viewModel.checkout.value)
+        assertTrue(callsTo(saleDao, "insertSale").isEmpty())
     }
 
     @Test
