@@ -43,7 +43,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun reportsDao(): ReportsDao
 
     companion object {
-        private const val DATABASE_NAME = "meu_caixa_database"
+        internal const val DATABASE_NAME = "meu_caixa_database"
 
         @Volatile
         private var instance: AppDatabase? = null

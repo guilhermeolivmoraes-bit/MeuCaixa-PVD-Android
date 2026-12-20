@@ -70,4 +70,17 @@
     <string name="birth_date_hint">dd/mm/aaaa</string>
     <string name="hint_sign_up">Informe o nome completo e a data de nascimento para continuar.</string>
     <string name="user_registered">Usuário cadastrado!</string>
+
+    <!-- Início e relatórios -->
+    <string name="make_backup">Fazer backup</string>
+    <string name="make_backup_hint">Salva uma cópia dos seus dados em um arquivo</string>
+    <string name="backup_in_progress">Salvando backup…</string>
+    <string name="backup_failed_to_open">Não há aplicativo para escolher onde salvar o arquivo.</string>
+    <string name="loading">Carregando…</string>
+    <string name="no_sales_this_month">Nenhuma venda registrada neste mês.</string>
+    <plurals name="sales_count">
+        <item quantity="one">%d venda</item>
+        <item quantity="many">%d vendas</item>
+        <item quantity="other">%d vendas</item>
+    </plurals>
 </resources>

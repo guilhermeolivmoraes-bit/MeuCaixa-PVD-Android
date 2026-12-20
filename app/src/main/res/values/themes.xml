@@ -50,11 +50,6 @@
         <item name="boxBackgroundMode">outline</item>
     </style>
 
-    <!-- Dinheiro e contagens: algarismos de largura fixa (RNF06) -->
-    <style name="Widget.App.Number" parent="Widget.AppCompat.TextView">
-        <item name="android:fontFeatureSettings">tnum</item>
-    </style>
-
     <!-- Estilo do FAB -->
     <style name="MyFloatingActionButton" parent="Widget.MaterialComponents.FloatingActionButton">
         <item name="backgroundTint">?attr/colorPrimary</item>

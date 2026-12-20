@@ -2,10 +2,7 @@ package com.oliveira.meucaixa.viewmodel.sales
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
-import com.oliveira.meucaixa.model.entity.Sale
 import com.oliveira.meucaixa.model.manager.SessionManager
 import com.oliveira.meucaixa.model.repository.AppDatabase
 import com.oliveira.meucaixa.model.repository.ReportsRepository
@@ -52,18 +49,4 @@ class ReportsViewModel(
         saleRepository.observeSales(userId, period),
         reportsRepository.observeNetProfit(userId, period)
     ) { sales, profit -> PeriodReport(sales.toSummary(), profit) }
-
-    // region TODO(Etapa 5): ponte para o Fragment em Java; remover e observar uiState.
-    fun getSalesForDay(startOfDay: Long, endOfDay: Long): LiveData<List<Sale>> =
-        saleRepository.observeSales(userId, TimePeriod(startOfDay, endOfDay)).asLiveData()
-
-    fun getSalesForMonth(startOfMonth: Long, endOfMonth: Long): LiveData<List<Sale>> =
-        saleRepository.observeSales(userId, TimePeriod(startOfMonth, endOfMonth)).asLiveData()
-
-    fun getNetProfitForDay(startOfDay: Long, endOfDay: Long): LiveData<BigDecimal> =
-        reportsRepository.observeNetProfit(userId, TimePeriod(startOfDay, endOfDay)).asLiveData()
-
-    fun getNetProfitForMonth(startOfMonth: Long, endOfMonth: Long): LiveData<BigDecimal> =
-        reportsRepository.observeNetProfit(userId, TimePeriod(startOfMonth, endOfMonth)).asLiveData()
-    // endregion
 }

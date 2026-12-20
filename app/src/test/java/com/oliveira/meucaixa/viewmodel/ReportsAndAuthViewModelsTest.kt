@@ -1,5 +1,6 @@
 package com.oliveira.meucaixa.viewmodel
 
+import android.net.Uri
 import com.oliveira.meucaixa.daoMock
 import com.oliveira.meucaixa.model.dao.ReportsDao
 import com.oliveira.meucaixa.model.dao.SaleDao
@@ -16,11 +17,13 @@ import com.oliveira.meucaixa.model.util.TimePeriod
 import com.oliveira.meucaixa.viewmodel.auth.AuthEvent
 import com.oliveira.meucaixa.viewmodel.auth.AuthViewModel
 import com.oliveira.meucaixa.viewmodel.auth.LoginMode
+import com.oliveira.meucaixa.viewmodel.common.OperationResult
 import com.oliveira.meucaixa.viewmodel.common.UiState
 import com.oliveira.meucaixa.viewmodel.dashboard.DashboardViewModel
 import com.oliveira.meucaixa.viewmodel.sales.PeriodReport
 import com.oliveira.meucaixa.viewmodel.sales.ReportsData
 import com.oliveira.meucaixa.viewmodel.sales.ReportsViewModel
+import java.io.IOException
 import java.math.BigDecimal
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -49,8 +52,8 @@ class ReportsAndAuthViewModelsTest : ViewModelTestBase() {
             `when`(it.getSalesForPeriod(USER, day.start, day.end)).thenReturn(daySales)
         }
 
-    private fun dashboard(sales: Flow<List<Sale>>) =
-        DashboardViewModel(application, USER, SaleRepository(saleDaoWith(sales)))
+    private fun dashboard(sales: Flow<List<Sale>> = vendas(), exportBackup: suspend (Uri) -> Unit = {}) =
+        DashboardViewModel(application, USER, SaleRepository(saleDaoWith(sales)), exportBackup)
 
     init {
         `when`(userDao.getLastUser()).thenReturn(flowOf(null))
@@ -74,7 +77,33 @@ class ReportsAndAuthViewModelsTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `relatorio separa dia e mes e a ponte devolve o mesmo lucro em BigDecimal`() = runTest {
+    fun `backup informa sucesso ou falha e nao roda duas vezes`() = runTest {
+        val liberar = CompletableDeferred<Unit>()
+        var exportacoes = 0
+        val viewModel = dashboard { exportacoes++; liberar.await() }
+        val resultados = collectEvents(viewModel.backupResults)
+
+        viewModel.exportTo(mock(Uri::class.java))
+        viewModel.exportTo(mock(Uri::class.java))
+        assertEquals(true, viewModel.isExporting.value)
+        liberar.complete(Unit)
+
+        assertEquals(1, exportacoes)
+        assertEquals(false, viewModel.isExporting.value)
+        assertEquals(listOf<OperationResult>(OperationResult.Success("Backup salvo com sucesso!")), resultados)
+
+        val comErro = dashboard { throw IOException("ENOSPC") }
+        comErro.exportTo(mock(Uri::class.java))
+        assertEquals(
+            listOf<OperationResult>(
+                OperationResult.Error("Não foi possível salvar o backup. Tente novamente ou escolha outro local.")
+            ),
+            collectEvents(comErro.backupResults)
+        )
+    }
+
+    @Test
+    fun `relatorio separa dia e mes com lucro em BigDecimal`() = runTest {
         val reportsDao = daoMock<ReportsDao>()
         val item = SoldItemAmounts(BigDecimal("3.50"), BigDecimal("1.20"), 3.0)
         `when`(reportsDao.getSoldItemAmounts(USER, month.start, month.end)).thenReturn(flowOf(listOf(item, item)))
@@ -94,7 +123,6 @@ class ReportsAndAuthViewModelsTest : ViewModelTestBase() {
             ),
             collectStates(viewModel.uiState).last()
         )
-        assertEquals(listOf(BigDecimal("6.90")), viewModel.getNetProfitForDay(day.start, day.end).observed())
     }
 
     @Test
