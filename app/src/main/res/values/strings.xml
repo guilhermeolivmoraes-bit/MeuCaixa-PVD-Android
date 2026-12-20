@@ -126,8 +126,8 @@
     <!-- Produto e receita -->
     <string name="edit_product">Editar Produto</string>
     <string name="sold_by">Vendido por</string>
-    <string name="quantity_used">Quantidade Utilizada</string>
-    <string name="quantity_used_in_unit">Quantidade Utilizada (%1$s)</string>
+    <string name="quantity_used">Quantidade</string>
+    <string name="quantity_used_in_unit">Quantidade (%1$s)</string>
     <string name="recipe_total_cost">Custo Total da Receita: %1$s</string>
     <string name="recipe_item_cost">Custo: %1$s</string>
     <string name="empty_recipe">Nenhum insumo na receita.</string>

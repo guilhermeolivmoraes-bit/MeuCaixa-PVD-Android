@@ -106,10 +106,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"
         android:text="@string/empty_recipe"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="16sp"
         android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/layout_bottom_bar"
         app:layout_constraintTop_toBottomOf="@id/divider" />
 
     <!-- Bottom Bar (Cost and Confirm Button) -->
@@ -133,6 +135,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_confirm_recipe"
+            style="@style/Widget.App.Button"
             android:layout_width="match_parent"
             android:layout_height="60dp"
             android:text="@string/confirm_recipe"
