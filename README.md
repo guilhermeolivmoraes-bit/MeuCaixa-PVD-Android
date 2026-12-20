@@ -1,6 +1,6 @@
 # Meu Caixa — PDV Android
 
-Aplicativo de Ponto de Venda (PDV) simples para pequenos comerciantes e feirantes, desenvolvido em **Kotlin** com arquitetura **MVVM** e **Room**. Funciona 100% offline: todos os dados ficam no próprio aparelho.
+Aplicativo de Ponto de Venda (PDV) simples para pequenos comerciantes e feirantes, desenvolvido em **Kotlin** com arquitetura **MVVM** e **Room**.
 
 ## Funcionalidades
 
@@ -10,7 +10,7 @@ Aplicativo de Ponto de Venda (PDV) simples para pequenos comerciantes e feirante
 - **Receitas**: associa insumos a um produto e calcula o custo unitário de forma proporcional.
 - **Nova Venda** com busca incremental, carrinho e fechamento atômico: o estoque de produtos e insumos é baixado em uma única transação, e o carrinho é preservado se algo falhar.
 - **Início e Relatórios** com total vendido, quantidade de vendas e lucro líquido do dia e do mês.
-- **Backup local** do banco SQLite pelo seletor "Salvar como" do Android, sem internet.
+- **Backup local** do banco SQLite pelo seletor "Salvar como" do Android.
 - **Tema claro e escuro** automático, com contraste WCAG 2.1 AA e suporte ao TalkBack.
 
 ## Tecnologias
