@@ -49,7 +49,7 @@ class NewSaleViewModel(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val foundProducts: Flow<List<Product>> =
-        searchQuery.filterNotNull().flatMapLatest { productService.search(userId, it) }
+        searchQuery.filterNotNull().flatMapLatest { productService.searchAvailable(userId, it) }
 
     /** Resultado da busca incremental (RF10). */
     val searchState: StateFlow<UiState<List<Product>>> =

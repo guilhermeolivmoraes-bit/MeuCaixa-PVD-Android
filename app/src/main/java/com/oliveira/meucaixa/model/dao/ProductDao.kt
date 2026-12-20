@@ -11,11 +11,15 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ProductDao {
 
-    @Query("SELECT * FROM products WHERE user_id = :userId AND product_stock > 0 ORDER BY product_name ASC")
+    /** Inclui os produtos sem estoque, para permitir a reposição. */
+    @Query("SELECT * FROM products WHERE user_id = :userId ORDER BY product_name ASC")
     fun getAll(userId: Long): Flow<List<Product>>
 
+    @Query("SELECT * FROM products WHERE user_id = :userId AND product_stock > 0 ORDER BY product_name ASC")
+    fun getAvailable(userId: Long): Flow<List<Product>>
+
     @Query("SELECT * FROM products WHERE user_id = :userId AND product_name LIKE :query AND product_stock > 0 ORDER BY product_name ASC")
-    fun searchByName(userId: Long, query: String): Flow<List<Product>>
+    fun searchAvailableByName(userId: Long, query: String): Flow<List<Product>>
 
     @Query("SELECT * FROM products WHERE id = :id AND user_id = :userId LIMIT 1")
     suspend fun findById(id: Long, userId: Long): Product?

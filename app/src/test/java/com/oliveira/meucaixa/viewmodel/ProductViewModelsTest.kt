@@ -113,15 +113,18 @@ class ProductViewModelsTest : ViewModelTestBase() {
     @Test
     fun `produto vendido nao e excluido`() = runTest {
         val viewModel = listViewModel()
+        val resultados = collectEvents(viewModel.deletionResults)
         `when`(productDao.hasSales(1)).thenReturn(true)
 
+        viewModel.deleteProduct(Product(id = 1))
         assertEquals(
             listOf<OperationResult>(OperationResult.Error("Produto com vendas registradas não pode ser excluído")),
-            viewModel.deleteProduct(Product(id = 1)).observed()
+            resultados
         )
         assertTrue(callsTo(productDao, "deleteById").isEmpty())
 
-        assertTrue(viewModel.deleteProduct(Product(id = 2)).observed().single() is OperationResult.Success)
+        viewModel.deleteProduct(Product(id = 2))
+        assertTrue(resultados.last() is OperationResult.Success)
         assertEquals(1, callsTo(productDao, "deleteById").size)
     }
 

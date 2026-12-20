@@ -23,8 +23,10 @@ class ProductRepository(
 
     fun observeProducts(userId: Long): Flow<List<Product>> = productDao.getAll(userId)
 
-    fun searchByName(userId: Long, text: String): Flow<List<Product>> =
-        productDao.searchByName(userId, "%$text%")
+    /** Produtos com estoque cujo nome contém [text]; texto em branco traz todos. */
+    fun searchAvailable(userId: Long, text: String): Flow<List<Product>> =
+        if (text.isBlank()) productDao.getAvailable(userId)
+        else productDao.searchAvailableByName(userId, "%$text%")
 
     fun observeProduct(productId: Long, userId: Long): Flow<Product?> =
         productDao.getById(productId, userId)

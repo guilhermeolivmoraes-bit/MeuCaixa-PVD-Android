@@ -9,9 +9,9 @@ class ProductService(private val repository: ProductRepository) {
 
     fun observeProducts(userId: Long): Flow<List<Product>> = repository.observeProducts(userId)
 
-    /** Busca incremental por nome (RF10); texto em branco lista todos. */
-    fun search(userId: Long, text: String): Flow<List<Product>> =
-        if (text.isBlank()) repository.observeProducts(userId) else repository.searchByName(userId, text)
+    /** Busca incremental da venda (RF10): só produtos com estoque. */
+    fun searchAvailable(userId: Long, text: String): Flow<List<Product>> =
+        repository.searchAvailable(userId, text)
 
     fun observeProduct(productId: Long, userId: Long): Flow<Product?> =
         repository.observeProduct(productId, userId)

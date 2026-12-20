@@ -83,4 +83,19 @@
         <item quantity="many">%d vendas</item>
         <item quantity="other">%d vendas</item>
     </plurals>
+
+    <!-- Lista de produtos e insumos -->
+    <string name="products">Produtos</string>
+    <string name="ingredients">Insumos</string>
+    <string name="my_ingredients">Meus Insumos</string>
+    <string name="stock_value">Estoque: %1$s</string>
+    <string name="out_of_stock">Sem estoque</string>
+    <string name="low_stock">Estoque baixo</string>
+    <string name="package_value">Embalagem: %1$s</string>
+    <string name="empty_products_title">Nenhum produto cadastrado</string>
+    <string name="empty_ingredients_title">Nenhum insumo cadastrado</string>
+    <string name="delete_product">Excluir Produto</string>
+    <string name="delete_product_message">Tem certeza que deseja excluir o produto \'%1$s\'?\n\nA receita dele também será apagada. Esta ação não pode ser desfeita.</string>
+    <string name="delete_ingredient">Excluir Insumo</string>
+    <string name="delete_ingredient_message">Tem certeza que deseja excluir o insumo \'%1$s\'?\n\nEle também será retirado das receitas que o utilizam. Esta ação não pode ser desfeita.</string>
 </resources>

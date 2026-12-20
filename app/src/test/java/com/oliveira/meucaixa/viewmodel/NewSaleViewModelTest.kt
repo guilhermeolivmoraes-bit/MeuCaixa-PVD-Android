@@ -129,9 +129,9 @@ class NewSaleViewModelTest : ViewModelTestBase() {
 
     @Test
     fun `busca passa por carregando resultado vazio e erro`() = runTest {
-        `when`(productDao.getAll(USER)).thenReturn(flowOf(listOf(pao)))
-        `when`(productDao.searchByName(USER, "%x%")).thenReturn(flowOf(emptyList()))
-        `when`(productDao.searchByName(USER, "%!%")).thenReturn(flow { throw IllegalStateException("falha") })
+        `when`(productDao.getAvailable(USER)).thenReturn(flowOf(listOf(pao)))
+        `when`(productDao.searchAvailableByName(USER, "%x%")).thenReturn(flowOf(emptyList()))
+        `when`(productDao.searchAvailableByName(USER, "%!%")).thenReturn(flow { throw IllegalStateException("falha") })
         val viewModel = viewModel()
         val estados = collectStates(viewModel.searchState)
 
@@ -144,5 +144,6 @@ class NewSaleViewModelTest : ViewModelTestBase() {
             ),
             estados
         )
+        assertTrue("A venda não usa a lista que inclui zerados", callsTo(productDao, "getAll").isEmpty())
     }
 }

@@ -204,4 +204,17 @@ class CheckoutRoomTest {
         assertEquals(1, longQuery("SELECT COUNT(*) FROM sales"))
         assertEquals(2.0, breadStock(bread), 0.0)
     }
+
+    @Test
+    fun produtoZeradoFicaNaListaEForaDaBuscaDeVenda() = runBlocking {
+        val bread = saveBread(stock = 1.0)
+        val service = ProductService(products)
+        assertEquals(1, service.searchAvailable(userId, "p").first().size)
+
+        sales.processCheckout(userId, listOf(item(bread, 1.0)))
+
+        assertEquals(listOf(bread), service.observeProducts(userId).first().map { it.id })
+        assertTrue(service.searchAvailable(userId, "").first().isEmpty())
+        assertTrue(service.searchAvailable(userId, "P").first().isEmpty())
+    }
 }
