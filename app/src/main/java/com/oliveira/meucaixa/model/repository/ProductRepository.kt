@@ -28,14 +28,11 @@ class ProductRepository(
         if (text.isBlank()) productDao.getAvailable(userId)
         else productDao.searchAvailableByName(userId, "%$text%")
 
-    fun observeProduct(productId: Long, userId: Long): Flow<Product?> =
-        productDao.getById(productId, userId)
-
     suspend fun getProduct(productId: Long, userId: Long): Product? =
         productDao.findById(productId, userId)
 
-    fun observeRecipe(productId: Long): Flow<List<ProductIngredient>> =
-        productIngredientDao.getIngredientsForProduct(productId)
+    suspend fun getRecipe(productId: Long): List<ProductIngredient> =
+        productIngredientDao.findIngredientsForProduct(productId)
 
     /** Grava o produto novo e sua receita em uma única transação. */
     suspend fun saveProductWithIngredients(product: Product, ingredients: List<ProductIngredient>) =

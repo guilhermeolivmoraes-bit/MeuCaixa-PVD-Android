@@ -27,9 +27,6 @@ interface ProductIngredientDao {
     suspend fun delete(productIngredient: ProductIngredient)
 
     @Query("SELECT * FROM product_ingredients WHERE product_id = :productId")
-    fun getIngredientsForProduct(productId: Long): Flow<List<ProductIngredient>>
-
-    @Query("SELECT * FROM product_ingredients WHERE product_id = :productId")
     suspend fun findIngredientsForProduct(productId: Long): List<ProductIngredient>
 
     @Query("DELETE FROM product_ingredients WHERE product_id = :productId")

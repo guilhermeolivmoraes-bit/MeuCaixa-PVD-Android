@@ -9,7 +9,10 @@ import com.oliveira.meucaixa.viewmodel.common.UiState
 import com.oliveira.meucaixa.viewmodel.products.AddEditIngredientViewModel
 import com.oliveira.meucaixa.viewmodel.products.AddEditProductViewModel
 import com.oliveira.meucaixa.viewmodel.products.IngredientForm
+import com.oliveira.meucaixa.viewmodel.products.ProductForm
 import com.oliveira.meucaixa.viewmodel.products.ProductListViewModel
+import com.oliveira.meucaixa.viewmodel.products.RecipeInputError
+import com.oliveira.meucaixa.viewmodel.products.RecipeLine
 import java.math.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -17,6 +20,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.ArgumentMatchers
@@ -46,30 +50,107 @@ class ProductViewModelsTest : ViewModelTestBase() {
 
     // --- Produto e receita ---
 
+    private val paoForm = ProductForm(name = "Pão", price = "3,50", costPrice = "1,00", stock = "20")
+
+    private fun AddEditProductViewModel.adicionar(insumo: Ingredient, quantidade: String): RecipeInputError? {
+        selectIngredient(insumo)
+        return addSelectedIngredient(quantidade)
+    }
+
+    private fun receitaGravada(method: String) =
+        callsTo(recipeDao, method).last().arguments.filterIsInstance<List<ProductIngredient>>().single()
+            .associate { it.ingredientId to it.quantityUsed }
+
     @Test
     fun `custo da receita acompanha inclusao remocao e troca de quantidade`() = runTest {
         val viewModel = productViewModel()
-        val naTela = viewModel.totalRecipeCost.observed()
+        val custos = collectStates(viewModel.recipe)
 
-        assertTrue(viewModel.addIngredientToRecipe(ProductIngredient(0, 9, 100.0)))
-        assertFalse(viewModel.addIngredientToRecipe(ProductIngredient(0, 9, 500.0)))
-        assertEquals(BigDecimal("0.80"), viewModel.recipeCost.value)
+        assertNull(viewModel.adicionar(oleo, "100"))
+        assertNull("A escolha é limpa após adicionar", viewModel.selectedIngredient.value)
+        viewModel.removeIngredient(9)
+        assertNull(viewModel.adicionar(oleo, "200"))
 
-        viewModel.removeIngredientFromRecipe(ProductIngredient(0, 9, 100.0))
-        viewModel.addIngredientToRecipe(ProductIngredient(0, 9, 200.0))
-
-        assertEquals(listOf("0.00", "0.80", "0.00", "1.60"), naTela.map { it.toPlainString() })
+        assertEquals(listOf("0.00", "0.80", "0.00", "1.60"), custos.map { it.totalCost.toPlainString() })
+        val linha = viewModel.recipe.value.lines.single()
+        assertEquals(RecipeLine(9, "Óleo", 200.0, MeasureUnit.MILLILITER, BigDecimal("1.60"), false), linha)
     }
 
     @Test
-    fun `receita gravada nao sobrescreve a edicao em andamento`() = runTest {
+    fun `receita recusa insumo repetido ausente ou sem quantidade valida`() = runTest {
         val viewModel = productViewModel()
-        viewModel.loadRecipe(listOf(ProductIngredient(1, 9, 100.0)))
-        viewModel.loadRecipe(emptyList())
-        assertEquals(1, viewModel.recipeIngredients.size)
+        assertEquals(RecipeInputError.NO_INGREDIENT, viewModel.addSelectedIngredient("100"))
+        listOf("", "0", "1,2,3").forEach {
+            assertEquals(it, RecipeInputError.INVALID_QUANTITY, viewModel.adicionar(oleo, it))
+        }
+        assertNull(viewModel.adicionar(oleo, "100"))
+        assertEquals(RecipeInputError.DUPLICATE, viewModel.adicionar(oleo, "500"))
+        assertEquals(100.0, viewModel.recipe.value.lines.single().quantity, 0.0)
+    }
 
-        viewModel.clearRecipeIngredients()
-        assertEquals(BigDecimal("0.00"), viewModel.recipeCost.value)
+    @Test
+    fun `quantidade da receita usa a unidade do insumo`() = runTest {
+        val legado = Ingredient(id = 1, packagePrice = BigDecimal("12.00"), packageQuantity = 1.0, unitOfMeasure = "Kg/g")
+        val ovo = Ingredient(id = 2, packagePrice = BigDecimal("18.00"), packageQuantity = 30.0, unitOfMeasure = "un")
+        val viewModel = productViewModel(flowOf(listOf(legado, ovo)))
+
+        viewModel.adicionar(legado, "0,100")
+        viewModel.adicionar(ovo, "3")
+        assertEquals(RecipeInputError.DUPLICATE, viewModel.adicionar(ovo, "1,5"))
+
+        val linhas = viewModel.recipe.value.lines
+        assertEquals(listOf(MeasureUnit.KILOGRAM, MeasureUnit.UNIT), linhas.map { it.unit })
+        assertEquals(listOf(BigDecimal("1.20"), BigDecimal("1.80")), linhas.map { it.cost })
+    }
+
+    @Test
+    fun `insumo sem embalagem custa zero e gera alerta`() = runTest {
+        val semEmbalagem = Ingredient(id = 4, packagePrice = BigDecimal("5.00"), unitOfMeasure = "g")
+        val viewModel = productViewModel(flowOf(listOf(semEmbalagem)))
+        viewModel.adicionar(semEmbalagem, "10")
+        assertTrue(viewModel.recipe.value.hasIncompleteCost)
+        assertEquals(BigDecimal("0.00"), viewModel.recipe.value.totalCost)
+    }
+
+    @Test
+    fun `edicao preserva a receita gravada e o custo de compra`() = runTest {
+        val gravado = Product(
+            id = 5, name = "Pão", price = BigDecimal("3.50"), stock = 1.255, unitType = "kg/g",
+            isOwnProduction = true, costPrice = BigDecimal("2.00")
+        )
+        `when`(productDao.findById(5, USER)).thenReturn(gravado)
+        `when`(recipeDao.findIngredientsForProduct(5)).thenReturn(listOf(ProductIngredient(5, 9, 100.0)))
+        val viewModel = productViewModel()
+        viewModel.load(5)
+
+        val form = (viewModel.uiState.value as UiState.Success).data
+        assertEquals("A terceira casa do peso não pode se perder", "1,255", form.stock)
+        assertFalse(viewModel.hasUnsavedChanges(form))
+        viewModel.save(form.copy(price = "4,00"))
+
+        val salvo = callsTo(productDao, "update").single().getArgument<Product>(0)
+        assertEquals(BigDecimal("4.00"), salvo.price)
+        assertEquals(1.255, salvo.stock, 0.0)
+        assertEquals(BigDecimal("2.00"), salvo.costPrice)
+        assertEquals("kg/g", salvo.unitType)
+        assertEquals(mapOf(9L to 100.0), receitaGravada("replaceRecipe"))
+    }
+
+    @Test
+    fun `mudar so a receita conta como alteracao`() = runTest {
+        val viewModel = productViewModel()
+        assertFalse(viewModel.hasUnsavedChanges(ProductForm()))
+        viewModel.adicionar(oleo, "100")
+        assertTrue(viewModel.hasUnsavedChanges(ProductForm()))
+    }
+
+    @Test
+    fun `sem carregar o produto nada e apagado`() = runTest {
+        `when`(recipeDao.findIngredientsForProduct(5)).thenThrow(RuntimeException())
+        `when`(productDao.findById(5, USER)).thenReturn(Product(id = 5))
+        val viewModel = productViewModel()
+        viewModel.load(5)
+        assertEquals(UiState.Error("Não foi possível carregar o produto."), viewModel.uiState.value)
     }
 
     @Test
@@ -82,21 +163,36 @@ class ProductViewModelsTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `salvar devolve sucesso ou erro para a tela exibir`() = runTest {
+    fun `salvar informa sucesso ou erro e libera o botao apos erro`() = runTest {
         val viewModel = productViewModel()
-        val novo = Product(name = "Pão")
-        assertEquals(
-            listOf<OperationResult>(OperationResult.Success("Produto salvo com sucesso!")),
-            viewModel.saveProduct(novo).observed()
-        )
-        assertEquals(USER, novo.userId)
+        val resultados = collectEvents(viewModel.results)
+        viewModel.adicionar(oleo, "100")
+        viewModel.save(paoForm)
 
-        val existente = Product(id = 5)
-        `when`(productDao.update(existente)).thenThrow(RuntimeException("disco cheio"))
-        assertEquals(
-            listOf<OperationResult>(OperationResult.Error("Erro ao salvar o produto.")),
-            viewModel.saveProduct(existente).observed()
+        val novo = callsTo(productDao, "insert").single().getArgument<Product>(0)
+        assertEquals(USER, novo.userId)
+        assertEquals(BigDecimal("1.00"), novo.costPrice)
+        assertEquals("un", novo.unitType)
+        assertEquals(mapOf(9L to 100.0), receitaGravada("insertAll"))
+        assertEquals(listOf<OperationResult>(OperationResult.Success("Produto salvo com sucesso!")), resultados)
+
+        val comErro = productViewModel()
+        val erros = collectEvents(comErro.results)
+        `when`(recipeDao.insertAll(emptyList())).thenThrow(RuntimeException("disco cheio"))
+        comErro.save(paoForm)
+        assertEquals(listOf<OperationResult>(OperationResult.Error("Erro ao salvar o produto.")), erros)
+        assertFalse(comErro.isSubmitting.value)
+    }
+
+    @Test
+    fun `produto incompleto ou com estoque invalido nao e gravado`() = runTest {
+        val invalidos = listOf(
+            paoForm.copy(name = " "), paoForm.copy(price = "0,00"), paoForm.copy(stock = ""),
+            paoForm.copy(stock = "1,5"), paoForm.copy(stock = "1,2,3", isSoldByWeight = true)
         )
+        invalidos.forEach { productViewModel().save(it) }
+        assertTrue(callsTo(productDao, "insert").isEmpty())
+        assertTrue("Estoque zero é permitido", paoForm.copy(stock = "0").isValid)
     }
 
     // --- Lista ---

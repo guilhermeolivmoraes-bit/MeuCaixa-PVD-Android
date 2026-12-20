@@ -13,14 +13,10 @@ class ProductService(private val repository: ProductRepository) {
     fun searchAvailable(userId: Long, text: String): Flow<List<Product>> =
         repository.searchAvailable(userId, text)
 
-    fun observeProduct(productId: Long, userId: Long): Flow<Product?> =
-        repository.observeProduct(productId, userId)
-
     suspend fun getProduct(productId: Long, userId: Long): Product? =
         repository.getProduct(productId, userId)
 
-    fun observeRecipe(productId: Long): Flow<List<ProductIngredient>> =
-        repository.observeRecipe(productId)
+    suspend fun getRecipe(productId: Long): List<ProductIngredient> = repository.getRecipe(productId)
 
     /** Insere o produto novo (id zero) ou atualiza o existente, junto com a receita. */
     suspend fun save(product: Product, recipe: List<ProductIngredient>) {

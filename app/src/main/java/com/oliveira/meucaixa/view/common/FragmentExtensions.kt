@@ -10,7 +10,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputLayout
 import com.oliveira.meucaixa.R
+import com.oliveira.meucaixa.model.util.QuantityStyle
+import com.oliveira.meucaixa.model.util.parse
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -59,4 +62,14 @@ internal fun Fragment.leaveForm(hasUnsavedChanges: Boolean) {
 /** Aplica [action] ao botão voltar do sistema enquanto a tela existir. */
 internal fun Fragment.onBackPressed(action: () -> Unit) {
     requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { action() }
+}
+
+/** Aponta no campo um valor digitado que não pode ser lido; campo vazio não é erro ainda. */
+internal fun TextInputLayout.showQuantityError(text: String, style: QuantityStyle) {
+    val isInvalid = text.isNotBlank() && style.parse(text) == null
+    error = when {
+        !isInvalid -> null
+        style == QuantityStyle.INTEGER -> context.getString(R.string.error_integer)
+        else -> context.getString(R.string.error_invalid_value)
+    }
 }

@@ -24,9 +24,6 @@ interface ProductDao {
     @Query("SELECT * FROM products WHERE id = :id AND user_id = :userId LIMIT 1")
     suspend fun findById(id: Long, userId: Long): Product?
 
-    @Query("SELECT * FROM products WHERE id = :id AND user_id = :userId LIMIT 1")
-    fun getById(id: Long, userId: Long): Flow<Product?>
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(product: Product): Long
 

@@ -17,6 +17,7 @@ import com.oliveira.meucaixa.view.common.confirmDeletion
 import com.oliveira.meucaixa.view.common.leaveForm
 import com.oliveira.meucaixa.view.common.onBackPressed
 import com.oliveira.meucaixa.view.common.showMessage
+import com.oliveira.meucaixa.view.common.showQuantityError
 import com.oliveira.meucaixa.view.utils.MoneyTextWatcher
 import com.oliveira.meucaixa.view.utils.QuantityField
 import com.oliveira.meucaixa.viewmodel.common.OperationResult
@@ -61,9 +62,10 @@ class AddEditIngredientFragment : Fragment(R.layout.fragment_add_edit_ingredient
         }
         showUnit(binding, unitButtons, packageField, stockField, viewModel.unit.value)
 
-        fieldsOf(binding).forEach { (_, editText) ->
-            editText.doAfterTextChanged { updateSaveButton(binding) }
-        }
+        listOf(
+            binding.editTextIngredientName, binding.editTextIngredientPrice,
+            binding.editTextIngredientQuantity, binding.editTextIngredientCurrentStock
+        ).forEach { it.doAfterTextChanged { updateSaveButton(binding) } }
         binding.buttonSave.setOnClickListener { viewModel.save(readForm(binding)) }
         binding.buttonDelete.setOnClickListener {
             val name = binding.editTextIngredientName.text.toString()
@@ -114,13 +116,6 @@ class AddEditIngredientFragment : Fragment(R.layout.fragment_add_edit_ingredient
         MeasureUnit.LITER to binding.buttonUnitLiter
     )
 
-    private fun fieldsOf(binding: FragmentAddEditIngredientBinding) = listOf(
-        binding.layoutIngredientName to binding.editTextIngredientName,
-        binding.layoutIngredientPrice to binding.editTextIngredientPrice,
-        binding.layoutIngredientQuantity to binding.editTextIngredientQuantity,
-        binding.layoutIngredientCurrentStock to binding.editTextIngredientCurrentStock
-    )
-
     private fun showUnit(
         binding: FragmentAddEditIngredientBinding,
         unitButtons: Map<MeasureUnit, Button>,
@@ -159,7 +154,10 @@ class AddEditIngredientFragment : Fragment(R.layout.fragment_add_edit_ingredient
 
     private fun updateSaveButton(binding: FragmentAddEditIngredientBinding) {
         val isLoaded = viewModel.uiState.value.let { it is UiState.Success || it is UiState.Empty }
-        val isValid = readForm(binding).isValid
+        val form = readForm(binding)
+        val isValid = form.isValid
+        binding.layoutIngredientQuantity.showQuantityError(form.packageQuantity, form.unit.quantityStyle)
+        binding.layoutIngredientCurrentStock.showQuantityError(form.stock, form.unit.quantityStyle)
         val isSubmitting = viewModel.isSubmitting.value
         binding.buttonSave.isEnabled = isLoaded && isValid && !isSubmitting
         binding.buttonDelete.isEnabled = isLoaded && !isSubmitting
