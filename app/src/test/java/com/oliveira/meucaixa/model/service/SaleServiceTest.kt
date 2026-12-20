@@ -1,6 +1,7 @@
 package com.oliveira.meucaixa.model.service
 
 import com.oliveira.meucaixa.ImmediateTransactionRunner
+import com.oliveira.meucaixa.daoMock
 import com.oliveira.meucaixa.model.dao.IngredientDao
 import com.oliveira.meucaixa.model.dao.ProductDao
 import com.oliveira.meucaixa.model.dao.ProductIngredientDao
@@ -12,45 +13,40 @@ import com.oliveira.meucaixa.model.entity.Sale
 import com.oliveira.meucaixa.model.entity.SaleItem
 import com.oliveira.meucaixa.model.repository.SaleRepository
 import java.math.BigDecimal
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockingDetails
-import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
 
 class SaleServiceTest {
 
-    private val saleDao = mock(SaleDao::class.java) { if (it.method.name == "insertSale") SALE_ID else null }
-    private val productDao = mock(ProductDao::class.java)
-    private val ingredientDao = mock(IngredientDao::class.java)
-    private val recipeDao = mock(ProductIngredientDao::class.java)
+    private val saleDao = daoMock<SaleDao>()
+    private val productDao = daoMock<ProductDao>()
+    private val ingredientDao = daoMock<IngredientDao>()
+    private val recipeDao = daoMock<ProductIngredientDao>()
 
-    private fun TestScope.service() = SaleService(
-        ImmediateTransactionRunner(), SaleRepository(saleDao), productDao, ingredientDao, recipeDao,
-        StandardTestDispatcher(testScheduler)
+    private fun service() = SaleService(
+        ImmediateTransactionRunner(), SaleRepository(saleDao), productDao, ingredientDao, recipeDao
     )
 
-    private fun cadastrar(product: Product) =
-        `when`(productDao.getByIdSynchronous(product.id, USER)).thenReturn(product)
+    private suspend fun cadastrar(product: Product) =
+        `when`(productDao.findById(product.id, USER)).thenReturn(product)
 
-    private fun cadastrarInsumo(ingredient: Ingredient, productId: Long, usado: Double) {
+    private suspend fun cadastrarInsumo(ingredient: Ingredient, productId: Long, usado: Double) {
         `when`(ingredientDao.getIngredientById(ingredient.id)).thenReturn(ingredient)
-        `when`(recipeDao.getIngredientsForProductSynchronous(productId))
+        `when`(recipeDao.findIngredientsForProduct(productId))
             .thenReturn(listOf(ProductIngredient(productId, ingredient.id, usado)))
     }
 
     private fun item(quantidade: Double, produto: Long = 1) =
         SaleItem(0, produto, "Pão", BigDecimal("3.50"), BigDecimal.ZERO, quantidade)
 
-    private suspend fun SaleService.vender(item: SaleItem, total: String = "10.50") =
-        processCheckout(USER, BigDecimal(total), BigDecimal.ZERO, listOf(item))
+    private suspend fun SaleService.vender(vararg items: SaleItem) =
+        processCheckout(USER, items.toList())
 
     private suspend fun erroAoVender(service: SaleService, item: SaleItem): String {
         try {
@@ -116,37 +112,35 @@ class SaleServiceTest {
             productId = 1, usado = 100.0
         )
 
-        service().vender(item(3.0), total = "10.505")
+        service().vender(item(3.0))
 
         val chamadas = mockingDetails(saleDao).invocations.toList()
         val venda = chamadas.first { it.method.name == "insertSale" }.getArgument<Sale>(0)
         val itens = chamadas.first { it.method.name == "insertSaleItems" }.getArgument<List<SaleItem>>(0)
-        assertEquals(BigDecimal("10.51"), venda.totalPrice)
+        assertEquals(BigDecimal("10.50"), venda.totalPrice)
+        assertEquals(BigDecimal("2.40"), venda.totalCost)
         assertEquals(SALE_ID, itens.single().saleId)
         // Produção própria ignora o custo de aquisição.
         assertEquals(BigDecimal("0.80"), itens.single().costPrice)
     }
 
     @Test
-    fun `ponte com callback informa sucesso ou o erro original`() = runTest {
-        cadastrar(Product(id = 1, stock = 1.0))
-        val service = service()
-        val ok = mock(SaleService.CheckoutCallback::class.java)
-        val falha = mock(SaleService.CheckoutCallback::class.java)
+    fun `total e custo da venda somam os itens e arredondam so no final`() = runTest {
+        cadastrar(Product(id = 1, stock = 1.0, costPrice = BigDecimal("20.00")))
+        cadastrar(Product(id = 2, stock = 9.0, costPrice = BigDecimal("0.99")))
+        val queijo = SaleItem(0, 1, "Queijo", BigDecimal("39.90"), BigDecimal.ZERO, 0.333)
+        val bala = SaleItem(0, 2, "Bala", BigDecimal("1.99"), BigDecimal.ZERO, 3.0)
 
-        service.processCheckoutAsync(USER, BigDecimal.TEN, BigDecimal.ZERO, listOf(item(1.0)), ok)
-        testScheduler.advanceUntilIdle()
-        service.processCheckoutAsync(USER, BigDecimal.TEN, BigDecimal.ZERO, listOf(item(1.0)), falha)
-        testScheduler.advanceUntilIdle()
+        service().vender(queijo, bala)
 
-        verify(ok).onSuccess()
-        val erros = mockingDetails(falha).invocations
-        assertEquals(listOf("onError"), erros.map { it.method.name })
-        assertTrue(erros.single().getArgument<Exception>(0) is IllegalStateException)
+        val venda = mockingDetails(saleDao).invocations.first { it.method.name == "insertSale" }.getArgument<Sale>(0)
+        // 13,2867 + 5,97 = 19,2567 e 6,66 + 2,97 = 9,63
+        assertEquals(BigDecimal("19.26"), venda.totalPrice)
+        assertEquals(BigDecimal("9.63"), venda.totalCost)
     }
 
     private companion object {
         const val USER = 1L
-        const val SALE_ID = 77L
+        const val SALE_ID = 1L
     }
 }

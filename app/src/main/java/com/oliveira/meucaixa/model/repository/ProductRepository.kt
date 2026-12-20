@@ -1,14 +1,14 @@
 package com.oliveira.meucaixa.model.repository
 
-import android.content.Context
-import androidx.lifecycle.LiveData
 import com.oliveira.meucaixa.model.dao.ProductDao
 import com.oliveira.meucaixa.model.dao.ProductIngredientDao
 import com.oliveira.meucaixa.model.entity.Product
 import com.oliveira.meucaixa.model.entity.ProductIngredient
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
+/** Uma gravação iniciada termina mesmo que o usuário saia da tela. */
 class ProductRepository(
     private val productDao: ProductDao,
     private val productIngredientDao: ProductIngredientDao,
@@ -21,17 +21,23 @@ class ProductRepository(
         RoomTransactionRunner(db)
     )
 
-    constructor(context: Context) : this(AppDatabase.getDatabase(context))
+    fun observeProducts(userId: Long): Flow<List<Product>> = productDao.getAll(userId)
 
-    fun getProductById(productId: Long, userId: Long): LiveData<Product?> =
+    fun searchByName(userId: Long, text: String): Flow<List<Product>> =
+        productDao.searchByName(userId, "%$text%")
+
+    fun observeProduct(productId: Long, userId: Long): Flow<Product?> =
         productDao.getById(productId, userId)
 
-    fun getIngredientsForProduct(productId: Long): LiveData<List<ProductIngredient>> =
+    suspend fun getProduct(productId: Long, userId: Long): Product? =
+        productDao.findById(productId, userId)
+
+    fun observeRecipe(productId: Long): Flow<List<ProductIngredient>> =
         productIngredientDao.getIngredientsForProduct(productId)
 
     /** Grava o produto novo e sua receita em uma única transação. */
     suspend fun saveProductWithIngredients(product: Product, ingredients: List<ProductIngredient>) =
-        withContext(Dispatchers.IO) {
+        withContext(NonCancellable) {
             transactions.run {
                 val productId = productDao.insert(product)
                 ingredients.forEach { it.productId = productId }
@@ -41,7 +47,7 @@ class ProductRepository(
 
     /** Atualiza o produto e substitui sua receita em uma única transação. */
     suspend fun updateProductWithIngredients(product: Product, ingredients: List<ProductIngredient>) =
-        withContext(Dispatchers.IO) {
+        withContext(NonCancellable) {
             transactions.run {
                 productDao.update(product)
                 ingredients.forEach { it.productId = product.id }
@@ -49,6 +55,13 @@ class ProductRepository(
             }
         }
 
-    suspend fun updateProduct(product: Product) =
-        withContext(Dispatchers.IO) { productDao.update(product) }
+    /** Exclui o produto e sua receita. Retorna false, sem excluir, se houver vendas registradas. */
+    suspend fun deleteIfNeverSold(productId: Long): Boolean =
+        withContext(NonCancellable) {
+            transactions.run {
+                val canDelete = !productDao.hasSales(productId)
+                if (canDelete) productDao.deleteById(productId)
+                canDelete
+            }
+        }
 }

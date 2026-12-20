@@ -1,40 +1,40 @@
 package com.oliveira.meucaixa.model.service
 
-import android.app.Application
-import androidx.lifecycle.LiveData
 import com.oliveira.meucaixa.model.entity.Product
 import com.oliveira.meucaixa.model.entity.ProductIngredient
 import com.oliveira.meucaixa.model.repository.ProductRepository
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.Flow
 
 class ProductService(private val repository: ProductRepository) {
 
-    // TODO(Etapa 4): expor funções suspend e usar o viewModelScope no lugar deste escopo.
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    fun observeProducts(userId: Long): Flow<List<Product>> = repository.observeProducts(userId)
 
-    constructor(application: Application) : this(ProductRepository(application))
+    /** Busca incremental por nome (RF10); texto em branco lista todos. */
+    fun search(userId: Long, text: String): Flow<List<Product>> =
+        if (text.isBlank()) repository.observeProducts(userId) else repository.searchByName(userId, text)
 
-    fun getProductById(productId: Long, userId: Long): LiveData<Product?> =
-        repository.getProductById(productId, userId)
+    fun observeProduct(productId: Long, userId: Long): Flow<Product?> =
+        repository.observeProduct(productId, userId)
 
-    fun getIngredientsForProduct(productId: Long): LiveData<List<ProductIngredient>> =
-        repository.getIngredientsForProduct(productId)
+    suspend fun getProduct(productId: Long, userId: Long): Product? =
+        repository.getProduct(productId, userId)
 
-    fun saveProductWithIngredients(product: Product, ingredients: Set<ProductIngredient>) {
-        // Copia antes de trocar de thread: o Set pertence ao ViewModel e pode ser limpo em seguida.
-        val recipe = ingredients.toList()
-        scope.launch { repository.saveProductWithIngredients(product, recipe) }
+    fun observeRecipe(productId: Long): Flow<List<ProductIngredient>> =
+        repository.observeRecipe(productId)
+
+    /** Insere o produto novo (id zero) ou atualiza o existente, junto com a receita. */
+    suspend fun save(product: Product, recipe: List<ProductIngredient>) {
+        if (product.id == 0L) {
+            repository.saveProductWithIngredients(product, recipe)
+        } else {
+            repository.updateProductWithIngredients(product, recipe)
+        }
     }
 
-    fun updateProductWithIngredients(product: Product, ingredients: Set<ProductIngredient>) {
-        val recipe = ingredients.toList()
-        scope.launch { repository.updateProductWithIngredients(product, recipe) }
-    }
-
-    fun updateProduct(product: Product) {
-        scope.launch { repository.updateProduct(product) }
+    /** @throws BusinessRuleException se o produto já tiver sido vendido; o histórico é preservado. */
+    suspend fun delete(productId: Long) {
+        if (!repository.deleteIfNeverSold(productId)) {
+            throw BusinessRuleException("Produto com vendas registradas não pode ser excluído")
+        }
     }
 }

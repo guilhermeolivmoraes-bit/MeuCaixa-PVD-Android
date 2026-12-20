@@ -1,17 +1,18 @@
 package com.oliveira.meucaixa.model.dao
 
-import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Query
+import com.oliveira.meucaixa.model.entity.SoldItemAmounts
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ReportsDao {
 
-    // TODO(Etapa 4): apurar em BigDecimal (RNF08), junto com a migração do ReportsViewModel.
+    // A soma é feita em BigDecimal no Kotlin: SUM do SQLite converteria os valores para REAL.
     @Query(
-        "SELECT IFNULL(SUM(si.productPrice * si.quantity), 0.0) - IFNULL(SUM(si.costPrice * si.quantity), 0.0) " +
+        "SELECT si.productPrice, si.costPrice, si.quantity " +
             "FROM sale_items si INNER JOIN sales s ON si.saleId = s.id " +
             "WHERE s.user_id = :userId AND s.date >= :startTime AND s.date < :endTime"
     )
-    fun getNetProfitForPeriod(userId: Long, startTime: Long, endTime: Long): LiveData<Double>
+    fun getSoldItemAmounts(userId: Long, startTime: Long, endTime: Long): Flow<List<SoldItemAmounts>>
 }

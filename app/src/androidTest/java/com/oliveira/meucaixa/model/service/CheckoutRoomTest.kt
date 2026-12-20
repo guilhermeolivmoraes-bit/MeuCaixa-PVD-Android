@@ -11,7 +11,13 @@ import com.oliveira.meucaixa.model.entity.SaleItem
 import com.oliveira.meucaixa.model.entity.User
 import com.oliveira.meucaixa.model.repository.AppDatabase
 import com.oliveira.meucaixa.model.repository.ProductRepository
+import com.oliveira.meucaixa.model.repository.ReportsRepository
+import com.oliveira.meucaixa.model.util.TimePeriod
 import java.math.BigDecimal
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -37,7 +43,7 @@ class CheckoutRoomTest {
     private var flourId = 0L
 
     @Before
-    fun setUp() {
+    fun setUp(): Unit = runBlocking {
         val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         sales = SaleService(db)
@@ -70,7 +76,7 @@ class CheckoutRoomTest {
 
     private suspend fun sellExpectingError(vararg items: SaleItem) {
         try {
-            sales.processCheckout(userId, BigDecimal.TEN, BigDecimal.ZERO, items.toList())
+            sales.processCheckout(userId, items.toList())
         } catch (e: IllegalStateException) {
             return
         }
@@ -83,19 +89,20 @@ class CheckoutRoomTest {
     private fun textQuery(sql: String): String =
         db.query(sql, null).use { it.moveToFirst(); it.getString(0) }
 
-    private fun flourStock() = db.ingredientDao().getIngredientById(flourId)!!.currentStock
+    private suspend fun flourStock() = db.ingredientDao().getIngredientById(flourId)!!.currentStock
 
-    private fun breadStock(id: Long) = db.productDao().getByIdSynchronous(id, userId)!!.stock
+    private suspend fun breadStock(id: Long) = db.productDao().findById(id, userId)!!.stock
 
     @Test
     fun vendaComEstoqueExatoGravaTudo() = runBlocking {
         val bread = saveBread(stock = 3.0)
 
-        sales.processCheckout(userId, BigDecimal("10.50"), BigDecimal.ZERO, listOf(item(bread, 3.0)))
+        sales.processCheckout(userId, listOf(item(bread, 3.0)))
 
         assertEquals(0.0, breadStock(bread), 0.0)
         assertEquals(0.0, flourStock(), 0.0)
         assertEquals("10.50", textQuery("SELECT totalPrice FROM sales"))
+        assertEquals("3.60", textQuery("SELECT totalCost FROM sales"))
         assertEquals("1.20", textQuery("SELECT costPrice FROM sale_items"))
         assertEquals(1, longQuery("SELECT COUNT(*) FROM sale_items si JOIN sales s ON s.id = si.saleId"))
     }
@@ -126,12 +133,12 @@ class CheckoutRoomTest {
     @Test
     fun atualizarProdutoSubstituiAReceita() = runBlocking {
         val bread = saveBread(stock = 1.0)
-        val product = db.productDao().getByIdSynchronous(bread, userId)!!
+        val product = db.productDao().findById(bread, userId)!!
         product.price = BigDecimal("4.00")
 
         products.updateProductWithIngredients(product, listOf(ProductIngredient(0, flourId, 0.2)))
 
-        val recipe = db.productIngredientDao().getIngredientsForProductSynchronous(bread)
+        val recipe = db.productIngredientDao().findIngredientsForProduct(bread)
         assertEquals(0.2, recipe.single().quantityUsed, 0.0)
         assertEquals("4.00", textQuery("SELECT product_price FROM products"))
     }
@@ -147,5 +154,54 @@ class CheckoutRoomTest {
 
         assertTrue("Insumo inexistente deveria violar a FK", saved.isFailure)
         assertEquals(0, longQuery("SELECT COUNT(*) FROM products"))
+    }
+
+    @Test
+    fun lucroDoPeriodoUsaOsValoresDaVenda() = runBlocking {
+        val bread = saveBread(stock = 3.0)
+        val reports = ReportsRepository(db.reportsDao())
+        assertEquals(BigDecimal("0.00"), reports.observeNetProfit(userId, TimePeriod.dayOf()).first())
+
+        sales.processCheckout(userId, listOf(item(bread, 3.0)))
+
+        // 3 x (3,50 - 1,20)
+        assertEquals(BigDecimal("6.90"), reports.observeNetProfit(userId, TimePeriod.dayOf()).first())
+        assertEquals(BigDecimal("0.00"), reports.observeNetProfit(userId, TimePeriod(0, 1)).first())
+    }
+
+    @Test
+    fun produtoVendidoNaoPodeSerExcluido() = runBlocking {
+        val bread = saveBread(stock = 3.0)
+        sales.processCheckout(userId, listOf(item(bread, 1.0)))
+
+        val error = runCatching { ProductService(products).delete(bread) }.exceptionOrNull()
+
+        assertEquals("Produto com vendas registradas não pode ser excluído", error?.message)
+        assertEquals(2.0, breadStock(bread), 0.0)
+        assertEquals(1, longQuery("SELECT COUNT(*) FROM product_ingredients"))
+    }
+
+    @Test
+    fun produtoSemVendasEExcluidoComAReceita() = runBlocking {
+        val bread = saveBread(stock = 3.0)
+
+        ProductService(products).delete(bread)
+
+        assertEquals(0, longQuery("SELECT COUNT(*) FROM products"))
+        assertEquals(0, longQuery("SELECT COUNT(*) FROM product_ingredients"))
+        assertEquals(1, longQuery("SELECT COUNT(*) FROM ingredients"))
+    }
+
+    @Test
+    fun vendaIniciadaTerminaMesmoComAChamadaCancelada() = runBlocking {
+        val bread = saveBread(stock = 3.0)
+
+        val job = launch(start = CoroutineStart.UNDISPATCHED) {
+            sales.processCheckout(userId, listOf(item(bread, 1.0)))
+        }
+        job.cancelAndJoin()
+
+        assertEquals(1, longQuery("SELECT COUNT(*) FROM sales"))
+        assertEquals(2.0, breadStock(bread), 0.0)
     }
 }

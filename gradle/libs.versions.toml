@@ -12,6 +12,7 @@ lifecycle = "2.7.0"
 room = "2.8.5"
 junit = "4.13.2"
 mockito = "5.21.0"
+archCore = "2.2.0"
 extJunit = "1.1.5"
 espressoCore = "3.5.1"
 
@@ -45,6 +46,7 @@ room-compiler = { group = "androidx.room", name = "room-compiler", version.ref =
 # --- TEST ---
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
+arch-core-testing = { group = "androidx.arch.core", name = "core-testing", version.ref = "archCore" }
 ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "extJunit" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 

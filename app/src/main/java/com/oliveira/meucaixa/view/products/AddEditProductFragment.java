@@ -2,6 +2,7 @@ package com.oliveira.meucaixa.view.products;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.oliveira.meucaixa.R;
+import com.oliveira.meucaixa.viewmodel.common.OperationResult;
 import com.oliveira.meucaixa.viewmodel.products.AddEditProductViewModel;
 import com.oliveira.meucaixa.model.entity.Product;
 import com.oliveira.meucaixa.view.utils.MoneyTextWatcher;
@@ -19,7 +20,6 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.activity.OnBackPressedCallback;
@@ -298,9 +298,18 @@ public class AddEditProductFragment extends Fragment {
             // currentProduct.setCostPrice( calculatedValue );
         }
 
-        addEditProductViewModel.saveProduct(currentProduct);
-        Snackbar.make(requireView(), "Produto salvo com sucesso!", Snackbar.LENGTH_SHORT).show();
-        navController.popBackStack();
+        buttonSave.setEnabled(false);
+        addEditProductViewModel.saveProduct(currentProduct).observe(getViewLifecycleOwner(), this::onOperationFinished);
+    }
+
+    // Só sai da tela se a gravação der certo; em caso de erro, preserva o que foi preenchido.
+    private void onOperationFinished(OperationResult result) {
+        Snackbar.make(requireView(), result.getMessage(), Snackbar.LENGTH_LONG).show();
+        if (result instanceof OperationResult.Success) {
+            navController.popBackStack();
+        } else {
+            validateSaveButton();
+        }
     }
 
     private void deleteProduct() {
@@ -309,9 +318,7 @@ public class AddEditProductFragment extends Fragment {
                     .setTitle("Excluir Produto")
                     .setMessage("Tem certeza que deseja excluir o produto '" + currentProduct.getName() + "'?\n\nEsta ação excluirá o produto e não pode ser desfeita.")
                     .setPositiveButton("Excluir", (dialog, which) -> {
-                        addEditProductViewModel.deleteProduct(currentProduct);
-                        Toast.makeText(getContext(), "Produto excluído com sucesso!", Toast.LENGTH_SHORT).show();
-                        navController.popBackStack();
+                        addEditProductViewModel.deleteProduct(currentProduct).observe(getViewLifecycleOwner(), this::onOperationFinished);
                     })
                     .setNegativeButton("Cancelar", null)
                     .show();

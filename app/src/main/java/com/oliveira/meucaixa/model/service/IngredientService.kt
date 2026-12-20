@@ -1,18 +1,20 @@
 package com.oliveira.meucaixa.model.service
 
-import android.app.Application
-import androidx.lifecycle.LiveData
 import com.oliveira.meucaixa.model.entity.Ingredient
 import com.oliveira.meucaixa.model.repository.IngredientRepository
+import kotlinx.coroutines.flow.Flow
 
 class IngredientService(private val repository: IngredientRepository) {
 
-    constructor(application: Application) : this(IngredientRepository(application))
-
-    fun getAllIngredients(userId: Long): LiveData<List<Ingredient>> =
-        repository.getAllIngredients(userId)
-
-    suspend fun insert(ingredient: Ingredient): Long = repository.insert(ingredient)
+    fun observeIngredients(userId: Long): Flow<List<Ingredient>> =
+        repository.observeIngredients(userId)
 
     suspend fun getIngredientById(id: Long): Ingredient? = repository.getIngredientById(id)
+
+    /** Insere o insumo novo (id zero) ou atualiza o existente. */
+    suspend fun save(ingredient: Ingredient) {
+        if (ingredient.id == 0L) repository.insert(ingredient) else repository.update(ingredient)
+    }
+
+    suspend fun delete(ingredient: Ingredient) = repository.delete(ingredient)
 }

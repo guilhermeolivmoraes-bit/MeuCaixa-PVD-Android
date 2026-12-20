@@ -1,6 +1,7 @@
 package com.oliveira.meucaixa.view.products;
 
 import com.oliveira.meucaixa.R;
+import com.oliveira.meucaixa.viewmodel.common.OperationResult;
 import com.oliveira.meucaixa.viewmodel.products.ProductListViewModel;
 
 import android.os.Bundle;
@@ -17,6 +18,7 @@ import androidx.navigation.Navigation;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.oliveira.meucaixa.model.entity.Product;
@@ -72,7 +74,7 @@ public class ProductListFragment extends Fragment {
 
             @Override
             public void onProductDelete(Product product) {
-                productListViewModel.deleteProduct(product);
+                productListViewModel.deleteProduct(product).observe(getViewLifecycleOwner(), ProductListFragment.this::showResult);
             }
         });
         
@@ -86,9 +88,13 @@ public class ProductListFragment extends Fragment {
 
             @Override
             public void onIngredientDelete(Ingredient ingredient) {
-                productListViewModel.deleteIngredient(ingredient);
+                productListViewModel.deleteIngredient(ingredient).observe(getViewLifecycleOwner(), ProductListFragment.this::showResult);
             }
         });
+    }
+
+    private void showResult(OperationResult result) {
+        Snackbar.make(requireView(), result.getMessage(), Snackbar.LENGTH_LONG).setAnchorView(fab).show();
     }
 
     private void setupPagerAndTabs() {
