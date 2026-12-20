@@ -51,7 +51,7 @@
         app:layout_constraintTop_toBottomOf="@id/text_date">
 
         <!-- Botão Registrar Venda -->
-        <com.google.android.material.card.MaterialCardView
+        <com.oliveira.meucaixa.view.common.ButtonCardView
             android:id="@+id/button_register_sale"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -86,10 +86,10 @@
                     android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </com.oliveira.meucaixa.view.common.ButtonCardView>
 
         <!-- Botão Meus Produtos -->
-        <com.google.android.material.card.MaterialCardView
+        <com.oliveira.meucaixa.view.common.ButtonCardView
             android:id="@+id/button_my_products"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -125,7 +125,7 @@
                     android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </com.oliveira.meucaixa.view.common.ButtonCardView>
 
     </androidx.gridlayout.widget.GridLayout>
 
@@ -185,7 +185,7 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <com.google.android.material.card.MaterialCardView
+    <com.oliveira.meucaixa.view.common.ButtonCardView
         android:id="@+id/button_reports"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -231,9 +231,9 @@
                 android:src="@drawable/ic_chevron_right"
                 app:tint="?attr/colorOnSurface" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </com.oliveira.meucaixa.view.common.ButtonCardView>
 
-    <com.google.android.material.card.MaterialCardView
+    <com.oliveira.meucaixa.view.common.ButtonCardView
         android:id="@+id/button_backup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -295,7 +295,7 @@
                 android:visibility="gone"
                 app:indicatorSize="24dp" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </com.oliveira.meucaixa.view.common.ButtonCardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>

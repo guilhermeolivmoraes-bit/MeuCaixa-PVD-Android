@@ -77,8 +77,8 @@
         android:layout_width="wrap_content"
         android:layout_height="60dp"
         android:text="@string/add"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/layout_quantity" />
+        app:layout_constraintBaseline_toBaselineOf="@id/layout_quantity"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <View
         android:id="@+id/divider"
