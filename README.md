@@ -76,6 +76,8 @@ O Meu Caixa nasceu como objeto de um projeto de extensão da Universidade do Est
 
 O aplicativo também é o estudo de caso do Trabalho de Conclusão de Curso do autor no Bacharelado em Ciência da Computação, aprovado em dezembro de 2026 e orientado pelo Prof. Me. Wesley Barbosa Thereza. A monografia avaliou a usabilidade e a acessibilidade da versão em Java, com as heurísticas de Nielsen e a WCAG 2.1, e propôs as recomendações que guiaram a refatoração.
 
+A monografia completa está disponível em [`docs/monografia-meu-caixa-2026.pdf`](docs/monografia-meu-caixa-2026.pdf) (PDF, 55 páginas).
+
 Para citar o trabalho (ABNT):
 
 > MORAES, Guilherme Oliveira. **Diretrizes de UX/UI design e avaliação de usabilidade aplicadas a sistemas móveis de ponto de venda (PDV)**: estudo de caso do aplicativo Meu Caixa. 2026. 55 f. Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação) – Universidade do Estado de Mato Grosso, Alto Araguaia, 2026.
