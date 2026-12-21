@@ -70,6 +70,21 @@ Para instalar em um aparelho ou emulador conectado:
 ./gradlew lintDebug           # lint e acessibilidade
 ```
 
+## Contexto acadêmico
+
+O Meu Caixa nasceu como objeto de um projeto de extensão da Universidade do Estado de Mato Grosso (UNEMAT), Campus de Alto Araguaia, voltado ao desenvolvimento de soluções para comunidades locais. O público-alvo são pequenos comerciantes e feirantes da região.
+
+O aplicativo também é o estudo de caso do Trabalho de Conclusão de Curso do autor no Bacharelado em Ciência da Computação, aprovado em dezembro de 2026 e orientado pelo Prof. Me. Wesley Barbosa Thereza. A monografia avaliou a usabilidade e a acessibilidade da versão em Java, com as heurísticas de Nielsen e a WCAG 2.1, e propôs as recomendações que guiaram a refatoração.
+
+Para citar o trabalho (ABNT):
+
+> MORAES, Guilherme Oliveira. **Diretrizes de UX/UI design e avaliação de usabilidade aplicadas a sistemas móveis de ponto de venda (PDV)**: estudo de caso do aplicativo Meu Caixa. 2026. 55 f. Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação) – Universidade do Estado de Mato Grosso, Alto Araguaia, 2026.
+
+### Histórico do desenvolvimento
+
+- **Versão original em Java:** desenvolvida com o auxílio do Gemini, usando MVVM, LiveData e Room.
+- **Refatoração para Kotlin:** feita com o auxílio do Claude (Claude Code), em etapas incrementais. Os requisitos foram definidos no [`SPEC.md`](SPEC.md), tendo a monografia como referência, e as regras de trabalho estão no [`CLAUDE.md`](CLAUDE.md).
+
 ## Roadmap
 
 O projeto foi migrado de Java para Kotlin na Fase 1. Os próximos passos previstos são:
